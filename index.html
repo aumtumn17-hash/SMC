@@ -1,1 +1,2359 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SiteMatch Craft : SMC — Architectural Site Selection Studio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Modern Loopless Typography: IBM Plex Sans Thai, Anuphan, Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Leaflet.js for Interactive Map Pinning & Geodesic Area Measurement -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 
+  <style>
+    :root {
+      --navy-dark: #16202A;
+      --emerald-main: #059669;
+      --emerald-light: #10B981;
+    }
+    body {
+      font-family: 'IBM Plex Sans Thai', 'Anuphan', 'Plus Jakarta Sans', sans-serif;
+      background-color: #F4F6F8;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-heading {
+      font-family: 'Anuphan', 'IBM Plex Sans Thai', 'Plus Jakarta Sans', sans-serif;
+    }
+    .font-num {
+      font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Thai', sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom Weight Adjustment Track */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #059669;
+      cursor: pointer;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+    /* Clean Scrollbars */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 999px;
+    }
+    /* Print Optimization */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; font-size: 10pt; }
+      .shadow-sm, .shadow-md, .shadow-lg { box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== 1. PRE-APP OVERVIEW OVERLAY (หน้าภาพรวมระบบ) ==================== -->
+  <div id="preAppOverlay" class="fixed inset-0 z-50 bg-slate-900/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto no-print">
+    <div class="bg-white w-full max-w-5xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <!-- Top Studio Header -->
+      <div class="bg-[#16202A] text-white px-5 py-3.5 sm:px-7 sm:py-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center font-num font-bold text-base tracking-tight shadow-inner">
+            SMC
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" data-i18n="stageCodeBadge">
+                ขั้นตอนที่ 02 • AR-02
+              </span>
+              <span class="text-xs text-slate-400" data-i18n="ecoSubtitle">ระบบนิเวศสตูดิโอออกแบบสถาปัตยกรรม</span>
+            </div>
+            <h1 class="font-heading text-lg sm:text-xl font-bold tracking-tight text-white mt-0.5">
+              SiteMatch Craft : SMC
+            </h1>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="toggleLanguage()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition cursor-pointer">
+            <span id="previewLangBtn">ไทย / EN</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Overview Body -->
+      <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <!-- Left Academic Framing -->
+        <div class="lg:col-span-7 space-y-3.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span data-i18n="previewBadge">สตูดิโอกำหนดเกณฑ์และคัดเลือกที่ตั้งโครงการสถาปัตยกรรม</span>
+          </div>
+
+          <h2 class="font-heading text-xl sm:text-2xl font-bold text-slate-900 leading-snug" data-i18n="previewHeadline">
+            การศึกษาปัจจัยการเลือกที่ตั้ง สู่การตัดสินใจเชิงประจักษ์ด้วยกฎหมายผังเมืองและฐานข้อมูลวิชาการ
+          </h2>
+
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed" data-i18n="previewDesc">
+            เครื่องมือการเรียนการสอนระดับปริญญาตรี บังคับลำดับการคิดอย่างเป็นระบบ ตั้งแต่การถอดรหัสพื้นที่อาคารจากฐานข้อมูล 60 โครงการ การตั้งค่าน้ำหนักเกณฑ์ก่อนเห็นที่ดิน การปักหมุดแผนที่จริงตรวจสอบผังสีและราคาประเมิน ไปจนถึงการสังเคราะห์โจทย์บังคับในการออกแบบ
+          </p>
+
+          <!-- 4-Stage Pedagogy Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-num text-xs font-bold text-emerald-700">01</div>
+              <div class="font-heading text-xs font-bold text-slate-800 mt-0.5" data-i18n="pStep1Title">โจทย์และกฎหมาย</div>
+              <div class="text-[11px] text-slate-500 mt-0.5" data-i18n="pStep1Sub">ฐานข้อมูล 60 โครงการ</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-num text-xs font-bold text-emerald-700">02</div>
+              <div class="font-heading text-xs font-bold text-slate-800 mt-0.5" data-i18n="pStep2Title">ค่าน้ำหนัก 100%</div>
+              <div class="text-[11px] text-slate-500 mt-0.5" data-i18n="pStep2Sub">ตั้งเกณฑ์ก่อนดูที่ดิน</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-num text-xs font-bold text-emerald-700">03</div>
+              <div class="font-heading text-xs font-bold text-slate-800 mt-0.5" data-i18n="pStep3Title">คัดกรอง 3 แปลง</div>
+              <div class="text-[11px] text-slate-500 mt-0.5" data-i18n="pStep3Sub">ปักหมุดจริงและผังสี</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-num text-xs font-bold text-emerald-700">04</div>
+              <div class="font-heading text-xs font-bold text-slate-800 mt-0.5" data-i18n="pStep4Title">ตารางตัดสินใจ</div>
+              <div class="text-[11px] text-slate-500 mt-0.5" data-i18n="pStep4Sub">สังเคราะห์โจทย์ออกแบบ</div>
+            </div>
+          </div>
+
+          <!-- Developer & Institutional Attribution (Clean line break before คณะวิศวกรรมศาสตร์และสถาปัตยกรรมศาสตร์) -->
+          <div class="pt-2 border-t border-slate-100 text-xs text-slate-500 leading-relaxed">
+            <span class="font-semibold text-slate-700" data-i18n="devLabel">ผู้พัฒนาสื่อการสอน:</span>
+            <span id="devNamesContainer">
+              อ.ณัชชา โลหะพิริยกุล และ อ.พรชัย โลหะพิริยกุล • สาขาวิชาสถาปัตยกรรม <span class="inline-block">คณะวิศวกรรมศาสตร์และสถาปัตยกรรมศาสตร์</span> มหาวิทยาลัยเทคโนโลยีราชมงคลสุวรรณภูมิ
+            </span>
+          </div>
+        </div>
+
+        <!-- Right Launch Controls -->
+        <div class="lg:col-span-5 bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-600" data-i18n="launchPanelTitle">เริ่มต้นการใช้งานสตูดิโอ</span>
+            <span class="text-[11px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold" data-i18n="readyStatus">พร้อมใช้งาน</span>
+          </div>
+
+          <!-- Main Launch Button -->
+          <button onclick="enterApp(false, 1)" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-heading font-bold text-sm shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition cursor-pointer">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span data-i18n="btnLaunchMain">เปิดใช้งานระบบ SiteMatch Craft : SMC</span>
+          </button>
+
+          <!-- Instant Demo Demonstration Button -->
+          <button onclick="enterApp(true, 3)" class="w-full py-2.5 px-4 rounded-xl bg-[#16202A] hover:bg-slate-800 active:scale-[0.99] text-white font-heading font-semibold text-xs sm:text-sm shadow flex items-center justify-center gap-2 transition cursor-pointer">
+            <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span data-i18n="btnLaunchDemo">สาธิตกรณีศึกษาเปรียบเทียบ 3 แปลงทันที</span>
+          </button>
+
+          <!-- Quick Step Jump -->
+          <div class="pt-2 border-t border-slate-200">
+            <div class="text-[11px] font-semibold text-slate-500 mb-1.5" data-i18n="quickJumpLabel">หรือเลือกเข้าสู่ขั้นตอนที่ต้องการทันที:</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button onclick="enterApp(true, 1)" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-left text-xs font-medium text-slate-700 transition cursor-pointer">
+                <span class="font-num font-bold text-emerald-700">01</span> <span data-i18n="qj1">โจทย์และกฎหมาย</span>
+              </button>
+              <button onclick="enterApp(true, 2)" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-left text-xs font-medium text-slate-700 transition cursor-pointer">
+                <span class="font-num font-bold text-emerald-700">02</span> <span data-i18n="qj2">ตั้งค่าน้ำหนัก 100%</span>
+              </button>
+              <button onclick="enterApp(true, 3)" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-left text-xs font-medium text-slate-700 transition cursor-pointer">
+                <span class="font-num font-bold text-emerald-700">03</span> <span data-i18n="qj3">คัดกรอง 3 แปลง</span>
+              </button>
+              <button onclick="enterApp(true, 4)" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-left text-xs font-medium text-slate-700 transition cursor-pointer">
+                <span class="font-num font-bold text-emerald-700">04</span> <span data-i18n="qj4">ตารางและสรุปผล</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. COMPACT TOP HEADER ==================== -->
+  <header class="bg-[#16202A] text-white sticky top-0 z-30 border-b border-slate-800 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-1.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center font-num font-bold text-xs tracking-tight shadow-sm">
+          SMC
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-heading font-bold text-sm sm:text-base tracking-tight text-white">
+              SiteMatch Craft : SMC
+            </h1>
+            <span class="hidden sm:inline-block text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" data-i18n="stageCodeBadge">
+              ขั้นตอนที่ 02 • AR-02
+            </span>
+          </div>
+          <p class="text-[10px] text-slate-400 hidden md:block" data-i18n="appSubHeader">
+            สตูดิโอกำหนดเกณฑ์และประเมินศักยภาพที่ตั้งโครงการสถาปัตยกรรมอย่างเป็นระบบ
+          </p>
+        </div>
+      </div>
+
+      <!-- Studio Utility Actions -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button onclick="showPreAppOverlay()" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+          <span data-i18n="btnOverview">หน้าภาพรวมระบบ</span>
+        </button>
+
+        <button onclick="loadDemoCase(true)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium flex items-center gap-1 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <span class="hidden sm:inline" data-i18n="btnDemoCase">โหลดกรณีศึกษาตัวอย่าง</span>
+          <span class="sm:hidden" data-i18n="btnDemoShort">ตัวอย่าง</span>
+        </button>
+
+        <button onclick="exportProjectJSON()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium hidden md:flex items-center gap-1 transition cursor-pointer">
+          <span data-i18n="btnSaveFile">บันทึกแฟ้มงาน</span>
+        </button>
+
+        <label class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium hidden md:flex items-center gap-1 cursor-pointer transition">
+          <span data-i18n="btnLoadFile">เปิดแฟ้มงาน</span>
+          <input type="file" id="jsonFileInput" accept=".json" class="hidden" onchange="importProjectJSON(event)" />
+        </label>
+
+        <button onclick="toggleLanguage()" class="px-2.5 py-1 rounded-lg bg-white text-slate-900 hover:bg-slate-100 text-xs font-bold transition cursor-pointer">
+          <span id="headerLangBtn">ไทย / EN</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Compact 4-Step Workflow Navigation -->
+    <div class="bg-white text-slate-800 border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-3 sm:px-5 py-1 grid grid-cols-4 gap-1.5">
+        <button onclick="goToStep(1)" id="stepTab1" class="step-tab flex items-center gap-2 px-2.5 py-1 rounded-lg border text-left transition cursor-pointer">
+          <span class="step-badge w-5 h-5 rounded font-num text-[11px] font-bold flex items-center justify-center shrink-0">01</span>
+          <div class="min-w-0">
+            <div class="font-heading text-xs font-bold truncate" data-i18n="tab1Title">โจทย์และเกณฑ์กฎหมาย</div>
+            <div class="text-[10px] text-slate-500 truncate hidden sm:block" data-i18n="tab1Sub">60 โครงการ • พื้นที่รวม • เขตทาง</div>
+          </div>
+        </button>
+
+        <button onclick="goToStep(2)" id="stepTab2" class="step-tab flex items-center gap-2 px-2.5 py-1 rounded-lg border text-left transition cursor-pointer">
+          <span class="step-badge w-5 h-5 rounded font-num text-[11px] font-bold flex items-center justify-center shrink-0">02</span>
+          <div class="min-w-0">
+            <div class="font-heading text-xs font-bold truncate" data-i18n="tab2Title">ค่าน้ำหนักความสำคัญ (100%)</div>
+            <div class="text-[10px] text-slate-500 truncate hidden sm:block" data-i18n="tab2Sub">ตั้งเกณฑ์ก่อนเห็นที่ดิน</div>
+          </div>
+        </button>
+
+        <button onclick="goToStep(3)" id="stepTab3" class="step-tab flex items-center gap-2 px-2.5 py-1 rounded-lg border text-left transition cursor-pointer">
+          <span class="step-badge w-5 h-5 rounded font-num text-[11px] font-bold flex items-center justify-center shrink-0">03</span>
+          <div class="min-w-0">
+            <div class="font-heading text-xs font-bold truncate" data-i18n="tab3Title">คัดกรองเกณฑ์วิกฤต 3 แปลง</div>
+            <div class="text-[10px] text-slate-500 truncate hidden sm:block" data-i18n="tab3Sub">ปักหมุดจริง • ผังสี • ราคาประเมิน</div>
+          </div>
+        </button>
+
+        <button onclick="goToStep(4)" id="stepTab4" class="step-tab flex items-center gap-2 px-2.5 py-1 rounded-lg border text-left transition cursor-pointer">
+          <span class="step-badge w-5 h-5 rounded font-num text-[11px] font-bold flex items-center justify-center shrink-0">04</span>
+          <div class="min-w-0">
+            <div class="font-heading text-xs font-bold truncate" data-i18n="tab4Title">ตารางตัดสินใจและสรุปผล</div>
+            <div class="text-[10px] text-slate-500 truncate hidden sm:block" data-i18n="tab4Sub">เปรียบเทียบคะแนน • โจทย์ออกแบบ</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed bottom-4 right-4 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-xl border border-slate-700 text-xs font-medium flex items-center gap-2 no-print">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toastMsg"></span>
+  </div>
+
+  <!-- ==================== 3. MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-2.5 sm:py-3">
+
+    <!-- ==================== STEP 01: 60 ABC PROJECTS & STATUTORY GATE ==================== -->
+    <section id="step1Section" class="space-y-2.5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+          <div>
+            <span class="text-[11px] font-bold text-emerald-700" data-i18n="s1Badge">ขั้นตอนที่ 01 / 04 — การกำหนดรายการความต้องการทางสถาปัตยกรรมและเกณฑ์กฎหมาย</span>
+            <h2 class="font-heading text-base sm:text-lg font-bold text-slate-900" data-i18n="s1Header">
+              กำหนดข้อมูลโจทย์โครงการและเงื่อนไขบังคับทางกฎหมายเบื้องต้น
+            </h2>
+          </div>
+          <div class="text-xs text-slate-500" data-i18n="s1Hint">
+            เลือกโครงการจากฐานข้อมูล 60 โครงการกรณีศึกษา หรือกำหนดค่าเฉพาะของโครงการ
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 pt-3">
+          <!-- Left 7 Cols: 60 Projects Selector & Numerical Parameters -->
+          <div class="lg:col-span-7 space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblCategory">
+                  1. หมวดประเภทอาคาร (6 หมวดหลัก)
+                </label>
+                <select id="projectCategory" onchange="onCategoryChange()" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs sm:text-sm font-medium text-slate-800 focus:border-emerald-600 focus:outline-none">
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblProject60">
+                  2. โครงการกรณีศึกษา (ฐานข้อมูล 60 โครงการ)
+                </label>
+                <select id="projectPreset" onchange="onPresetChange()" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs sm:text-sm font-medium text-slate-800 focus:border-emerald-600 focus:outline-none">
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblProjectTitle">
+                  ชื่อโครงการที่ศึกษา / ชื่อหัวข้อวิทยานิพนธ์
+                </label>
+                <input type="text" id="projectNameInput" oninput="updateCalculations()" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs sm:text-sm text-slate-800 focus:border-emerald-600 focus:outline-none" />
+              </div>
+            </div>
+
+            <!-- Quantitative Metrics -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <div class="p-2.5 rounded-xl border border-slate-200 bg-white">
+                <label class="block text-[11px] font-bold text-slate-600" data-i18n="lblGfa">พื้นที่อาคารรวม (ตร.ม.)</label>
+                <input type="number" id="inputGfa" min="100" step="100" oninput="updateCalculations()" class="mt-0.5 w-full font-num font-bold text-sm sm:text-base text-slate-900 border-b border-slate-300 focus:border-emerald-600 focus:outline-none py-0.5" />
+                <span class="text-[10px] text-slate-400" data-i18n="subGfa">พื้นที่ใช้สอยรวมทุกชั้น</span>
+              </div>
+
+              <div class="p-2.5 rounded-xl border border-slate-200 bg-white">
+                <label class="block text-[11px] font-bold text-slate-600" data-i18n="lblHeight">ความสูงอาคาร (เมตร)</label>
+                <input type="number" id="inputHeight" min="3" step="0.5" oninput="updateCalculations()" class="mt-0.5 w-full font-num font-bold text-sm sm:text-base text-slate-900 border-b border-slate-300 focus:border-emerald-600 focus:outline-none py-0.5" />
+                <span class="text-[10px] text-slate-400" data-i18n="subHeight">เกณฑ์อาคารสูง ≥ 23.00 ม.</span>
+              </div>
+
+              <div class="p-2.5 rounded-xl border border-slate-200 bg-white">
+                <label class="block text-[11px] font-bold text-slate-600" data-i18n="lblFloors">จำนวนชั้นอาคาร (ชั้น)</label>
+                <input type="number" id="inputFloors" min="1" max="80" oninput="updateCalculations()" class="mt-0.5 w-full font-num font-bold text-sm sm:text-base text-slate-900 border-b border-slate-300 focus:border-emerald-600 focus:outline-none py-0.5" />
+                <span class="text-[10px] text-slate-400" data-i18n="subFloors">ใช้คำนวณพื้นที่ฐานอาคาร</span>
+              </div>
+
+              <div class="p-2.5 rounded-xl border border-slate-200 bg-white">
+                <label class="block text-[11px] font-bold text-slate-600" data-i18n="lblOccupancy">ผู้ใช้อาคารสูงสุด (คน)</label>
+                <input type="number" id="inputOccupancy" min="10" step="10" oninput="updateCalculations()" class="mt-0.5 w-full font-num font-bold text-sm sm:text-base text-slate-900 border-b border-slate-300 focus:border-emerald-600 focus:outline-none py-0.5" />
+                <span class="text-[10px] text-slate-400" data-i18n="subOccupancy">ความจุช่วงเวลาหนาแน่น</span>
+              </div>
+
+              <div class="p-2.5 rounded-xl border border-slate-200 bg-white">
+                <label class="block text-[11px] font-bold text-slate-600" data-i18n="lblFar">อัตราส่วนพื้นที่อาคารต่อดิน</label>
+                <input type="number" id="inputFar" min="0.5" max="12" step="0.5" oninput="updateCalculations()" class="mt-0.5 w-full font-num font-bold text-sm sm:text-base text-emerald-700 border-b border-slate-300 focus:border-emerald-600 focus:outline-none py-0.5" />
+                <span class="text-[10px] text-slate-400" data-i18n="subFar">ข้อกำหนดผังเมืองเบื้องต้น</span>
+              </div>
+
+              <div class="p-2.5 rounded-xl border border-slate-200 bg-white">
+                <label class="block text-[11px] font-bold text-slate-600" data-i18n="lblBcr">อัตราส่วนอาคารปกคลุมดิน (%)</label>
+                <input type="number" id="inputBcr" min="10" max="90" step="5" oninput="updateCalculations()" class="mt-0.5 w-full font-num font-bold text-sm sm:text-base text-emerald-700 border-b border-slate-300 focus:border-emerald-600 focus:outline-none py-0.5" />
+                <span class="text-[10px] text-slate-400" data-i18n="subBcr">ร้อยละพื้นที่ฐานอาคารสูงสุด</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right 5 Cols: Automatic Legal & Statutory Calculations -->
+          <div class="lg:col-span-5 bg-[#16202A] text-white rounded-2xl p-3.5 flex flex-col justify-between space-y-2.5">
+            <div>
+              <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+                <span class="text-xs font-bold text-emerald-400" data-i18n="s1CalcTitle">
+                  เกณฑ์บังคับขั้นต่ำตามกฎหมายไทย
+                </span>
+                <span class="text-[10px] text-slate-400" data-i18n="s1LawRef">พ.ร.บ. ควบคุมอาคาร / กฎกระทรวง 33 & 55</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 mt-2.5">
+                <div class="bg-slate-800/90 p-2.5 rounded-xl border border-slate-700">
+                  <div class="text-[11px] text-slate-400" data-i18n="outMinAreaLabel">ขนาดที่ดินขั้นต่ำที่ต้องการ</div>
+                  <div class="font-num text-base sm:text-lg font-bold text-emerald-400 mt-0.5" id="outMinSiteArea">0 ตร.ม.</div>
+                  <div class="text-[10px] text-slate-400 mt-0.5" id="outMinSiteRai">0 ไร่ 0 งาน 0 ตร.วา</div>
+                </div>
+
+                <div class="bg-slate-800/90 p-2.5 rounded-xl border border-slate-700">
+                  <div class="text-[11px] text-slate-400" data-i18n="outMinRoadLabel">ความกว้างเขตทางขั้นต่ำ</div>
+                  <div class="font-num text-base sm:text-lg font-bold text-amber-400 mt-0.5" id="outMinRoad">6.00 ม.</div>
+                  <div class="text-[10px] text-slate-400 mt-0.5" id="outBldgClass">อาคารทั่วไป</div>
+                </div>
+              </div>
+
+              <div class="mt-2 space-y-2 text-xs">
+                <div class="bg-slate-800/60 p-2 rounded-xl border border-slate-700/80">
+                  <span class="text-slate-400 block text-[10px]" data-i18n="outAllowedZoningTitle">สีผังเมืองรวมที่สอดคล้องกับประเภทโครงการ:</span>
+                  <span class="font-semibold text-white mt-0.5 block text-[11px]" id="outAllowedZoningText">-</span>
+                </div>
+
+                <div id="eiaAlertBox" class="p-2 rounded-xl border text-[11px] leading-snug">
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-800 flex justify-end">
+              <button onclick="goToStep(2)" class="w-full sm:w-auto px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-heading font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer">
+                <span data-i18n="btnToStep2">ถัดไป: กำหนดค่าน้ำหนักเกณฑ์ (100%)</span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 02: BLIND WEIGHTING GATE (100%) & ACADEMIC TEXTBOOK REFERENCES ==================== -->
+    <section id="step2Section" class="hidden space-y-2.5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+          <div>
+            <span class="text-[11px] font-bold text-emerald-700" data-i18n="s2Badge">ขั้นตอนที่ 02 / 04 — การกำหนดลำดับความสำคัญก่อนตรวจสอบแปลงที่ดิน</span>
+            <h2 class="font-heading text-base sm:text-lg font-bold text-slate-900" data-i18n="s2Header">
+              กำหนดค่าน้ำหนักความสำคัญของเกณฑ์ประเมินก่อนดูข้อมูลที่ดิน (ผลรวมต้องเท่ากับ 100%)
+            </h2>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="applyRecommendedWeights()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold border border-slate-300 transition cursor-pointer">
+              <span data-i18n="btnResetWeights">ใช้ค่าน้ำหนักแนะนำตามประเภทโครงการ</span>
+            </button>
+            <div id="weightTotalBadge" class="px-3.5 py-1.5 rounded-xl font-num font-bold text-sm border">
+              100%
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 pt-3">
+          <!-- Left 8 Cols: 5 Criteria in Compact 2-Column Grid -->
+          <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-2" id="weightsContainer">
+          </div>
+
+          <!-- Right 4 Cols: Sanity Check & Academic Textbook Reference -->
+          <div class="lg:col-span-4 flex flex-col justify-between space-y-2.5">
+            <div id="weightSanityBox" class="p-3 rounded-xl border text-xs leading-relaxed">
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5 flex-1">
+              <div class="flex items-center gap-1.5 text-xs font-bold text-slate-800">
+                <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                <span data-i18n="refCardTitle">ข้อเสนอแนะเฉพาะโครงการและตำราวิชาการอ้างอิง</span>
+              </div>
+              <p id="projectAcademicAdvice" class="text-xs text-slate-600 leading-relaxed"></p>
+              <div class="pt-1.5 border-t border-slate-200">
+                <div class="text-[10px] font-bold text-slate-400 mb-0.5" data-i18n="refSourceLabel">บรรณานุกรมอ้างอิงหลัก:</div>
+                <div id="projectTextbookCitation" class="text-[11px] font-medium text-slate-700 leading-snug"></div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <button onclick="goToStep(1)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition cursor-pointer">
+                ← <span data-i18n="btnBack">ย้อนกลับ</span>
+              </button>
+              <button id="btnToStep3" onclick="goToStep(3)" class="flex-1 py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-heading font-bold text-xs sm:text-sm transition cursor-pointer">
+                <span data-i18n="btnToStep3">ถัดไป: คัดกรองที่ดิน 3 แปลง</span> →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 03: ULTRA-COMPACT SCREENING GATE, REAL MAP & GOV PORTALS ==================== -->
+    <section id="step3Section" class="hidden space-y-2">
+      <!-- Single-Row Unified Header + Multi-Scale Funnel + 4 Government Portals -->
+      <div class="bg-white rounded-xl border border-slate-200 px-3.5 py-2 shadow-sm space-y-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold" data-i18n="s3ShortTag">ขั้นตอนที่ 03 / 04</span>
+            <h2 class="font-heading text-sm sm:text-base font-bold text-slate-900" data-i18n="s3Header">
+              คัดกรองเงื่อนไขตกเกณฑ์ทันที (แปลง ก, แปลง ข, แปลง ค) และตรวจสอบบริบทจริง
+            </h2>
+          </div>
+
+          <div class="flex items-center gap-1.5 text-[11px]">
+            <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-num font-semibold">
+              <span data-i18n="reqAreaShort">ที่ดินขั้นต่ำ:</span> <span id="s3ReqArea" class="text-emerald-400">0</span> ตร.ม.
+            </span>
+            <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-num font-semibold">
+              <span data-i18n="reqRoadShort">เขตทางขั้นต่ำ:</span> <span id="s3ReqRoad" class="text-amber-400">6.00</span> ม.
+            </span>
+          </div>
+        </div>
+
+        <!-- Compact Bar: 3-Scale Credibility Funnel + 4 Official Thai Government Links -->
+        <div class="pt-1.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div class="flex flex-wrap items-center gap-1">
+            <span class="font-bold text-slate-700" data-i18n="funnelLabel">ระดับความน่าเชื่อถือ:</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800 text-white font-medium" data-i18n="scaleMacro">มหภาค</span>
+            <span class="text-slate-400">▸</span>
+            <span class="px-2 py-0.5 rounded bg-slate-700 text-white font-medium" data-i18n="scaleCity">เมือง</span>
+            <span class="text-slate-400">▸</span>
+            <span class="px-2 py-0.5 rounded bg-slate-600 text-white font-medium" data-i18n="scaleDistrict">ย่าน</span>
+            <span class="text-slate-400">▸</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold" data-i18n="scaleParcel">แปลงที่ตั้ง</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1">
+            <span class="text-slate-600 font-bold mr-0.5" data-i18n="govPortalLabel">ฐานข้อมูลภาครัฐ:</span>
+            <a href="https://landsmaps.dol.go.th/" target="_blank" rel="noopener" onclick="copyActiveSiteCoord(0, 'ระบบค้นหารูปแปลงที่ดิน กรมที่ดิน')" class="px-2 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-semibold transition">
+              กรมที่ดิน ↗
+            </a>
+            <a href="https://assessprice.treasury.go.th/" target="_blank" rel="noopener" onclick="copyActiveSiteCoord(0, 'ระบบค้นหาราคาประเมิน กรมธนารักษ์')" class="px-2 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold transition">
+              กรมธนารักษ์ ↗
+            </a>
+            <a href="https://plangis.dpt.go.th/" target="_blank" rel="noopener" onclick="copyActiveSiteCoord(0, 'ระบบสารสนเทศผังเมือง กรมโยธาธิการและผังเมือง')" class="px-2 py-0.5 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold transition">
+              ผังเมืองกรมโยธาฯ ↗
+            </a>
+            <a href="https://cpd.bangkok.go.th/" target="_blank" rel="noopener" onclick="copyActiveSiteCoord(0, 'ระบบสารสนเทศผังเมืองรวม กทม.')" class="px-2 py-0.5 rounded bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 font-semibold transition">
+              ผังเมือง กทม. ↗
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-Column High-Density Candidate Site Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-2.5" id="sitesScreeningGrid">
+      </div>
+
+      <!-- Compact Bottom Step 3 Navigation -->
+      <div class="bg-white rounded-xl border border-slate-200 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+        <button onclick="goToStep(2)" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition cursor-pointer">
+          ← <span data-i18n="btnBackStep2">ย้อนกลับ: ปรับค่าน้ำหนัก</span>
+        </button>
+        <div class="text-xs font-bold text-slate-700" id="screeningSummaryText"></div>
+        <button onclick="goToStep(4)" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-heading font-bold text-xs sm:text-sm transition cursor-pointer">
+          <span data-i18n="btnToStep4">ถัดไป: ตารางประเมินคะแนนและสรุปผล</span> →
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 04: DECISION MATRIX, COLOR GRAPHICS & POST-SELECTION SYNTHESIS ==================== -->
+    <section id="step4Section" class="hidden space-y-2.5">
+      <!-- Comparative Scoreboard Cards Banner -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5" id="scoreboardCardsGrid">
+      </div>
+
+      <!-- Decision Matrix + Visual Grouped Bar Chart & Post-Selection Synthesis -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+        <!-- Left 7 Cols: Weighted Decision Matrix with Inline Proportional Bars -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-2.5">
+          <div class="border-b border-slate-100 pb-1.5">
+            <h3 class="font-heading text-sm sm:text-base font-bold text-slate-900" data-i18n="s4MatrixTitle">
+              ตารางให้คะแนนถ่วงน้ำหนักเปรียบเทียบ 3 แปลง (ระดับ 1–5 คะแนน)
+            </h3>
+            <p class="text-[11px] text-slate-500" data-i18n="s4RubricHint">
+              เกณฑ์ระดับคะแนน: 1 = ไม่เหมาะสมมาก • 2 = ต่ำกว่าเกณฑ์ • 3 = ปานกลาง • 4 = ดี • 5 = ดีเยี่ยมมีหลักฐานเชิงประจักษ์รองรับ
+            </p>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse" id="decisionMatrixTable">
+            </table>
+          </div>
+
+          <!-- Mandatory Scoring Rationale Inputs -->
+          <div class="pt-2 border-t border-slate-100 space-y-1.5">
+            <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+              <span data-i18n="rationaleHeader">บันทึกหลักฐานทางกายภาพและเหตุผลประกอบการให้คะแนน (บังคับระบุในหมวดสำคัญ)</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="rationaleInputsGrid">
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Grouped Bar Chart & Post-Selection Synthesis -->
+        <div class="lg:col-span-5 space-y-2.5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-heading text-sm font-bold text-slate-900" data-i18n="chartTitle">
+                แผนภูมิแท่งเปรียบเทียบศักยภาพรายหมวด
+              </h3>
+              <div class="flex items-center gap-2 text-[11px] font-semibold">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-600"></span><span data-i18n="shortA">แปลง ก</span></span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-blue-600"></span><span data-i18n="shortB">แปลง ข</span></span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span><span data-i18n="shortC">แปลง ค</span></span>
+              </div>
+            </div>
+            <div id="groupedBarChartContainer" class="space-y-2">
+            </div>
+          </div>
+
+          <!-- Post-Selection Architectural Design Synthesis -->
+          <div id="postSelectionSynthesisCard" class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-2.5">
+          </div>
+        </div>
+      </div>
+
+      <!-- Export & Print Action Bar (NO external cross-app links) -->
+      <div class="bg-[#16202A] text-white rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 no-print">
+        <button onclick="goToStep(3)" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition cursor-pointer">
+          ← <span data-i18n="btnBackStep3">ย้อนกลับ: ข้อมูลแปลงที่ดิน</span>
+        </button>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="window.print()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-heading font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            <span data-i18n="btnPrintReport">พิมพ์รายงานสรุปผล</span>
+          </button>
+
+          <button onclick="exportCSV()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs transition cursor-pointer">
+            <span data-i18n="btnExportCsv">ส่งออกตารางข้อมูล</span>
+          </button>
+
+          <button onclick="exportProjectJSON()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs transition cursor-pointer">
+            <span data-i18n="btnExportJson">บันทึกแฟ้มโครงการ</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 4. INTERACTIVE LEAFLET MAP MODAL ==================== -->
+  <div id="mapModal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 no-print">
+    <div class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="bg-[#16202A] text-white px-4 py-2.5 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] text-emerald-400 font-bold" data-i18n="mapModalSub">ระบบปักหมุดพิกัดและคำนวณพื้นที่แปลงที่ดินจริง</span>
+          <h3 class="font-heading text-sm sm:text-base font-bold" id="mapModalTitle">ปักหมุดแปลงที่ดิน</h3>
+        </div>
+        <button onclick="closeMapModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="bg-slate-50 px-4 py-2 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-1.5 flex-1 min-w-[220px]">
+          <input type="text" id="mapCoordSearch" placeholder="วางพิกัด เช่น 13.8612, 100.5134" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-num text-xs w-48 focus:border-emerald-600 focus:outline-none" />
+          <button onclick="jumpToInputCoord()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white font-semibold hover:bg-slate-700 cursor-pointer">
+            <span data-i18n="btnJumpCoord">ไปที่พิกัด</span>
+          </button>
+          <button onclick="toggleMapLayer()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100 cursor-pointer">
+            <span data-i18n="btnSatView">สลับภาพดาวเทียม</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button onclick="undoLastVertex()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 font-medium cursor-pointer">
+            <span data-i18n="btnUndoPoint">ย้อนจุดล่าสุด</span>
+          </button>
+          <button onclick="clearMapVertices()" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 font-medium cursor-pointer">
+            <span data-i18n="btnClearMap">ล้างหมุดทั้งหมด</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="relative flex-1 min-h-[300px] sm:min-h-[360px]">
+        <div id="leafletMapContainer" class="w-full h-full min-h-[300px] sm:min-h-[360px] z-10"></div>
+        <div class="absolute bottom-3 left-3 z-20 bg-white/95 backdrop-blur px-3 py-1.5 rounded-lg shadow border border-slate-200 text-[11px] text-slate-700">
+          <span data-i18n="mapInstruction">คลิกบนแผนที่เพื่อปักหมุดตำแหน่ง (ปัก 3 จุดขึ้นไปเพื่อคำนวณพื้นที่รูปหลายเหลี่ยมอัตโนมัติ)</span>
+        </div>
+      </div>
+
+      <div class="bg-white px-4 py-2.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-4 text-xs">
+          <div>
+            <span class="text-slate-500" data-i18n="lblCenterCoord">พิกัดศูนย์กลาง:</span>
+            <span id="mapDisplayCoord" class="font-num font-bold text-slate-900 ml-1">13.861200, 100.513400</span>
+          </div>
+          <div>
+            <span class="text-slate-500" data-i18n="lblCalcArea">พื้นที่คำนวณได้:</span>
+            <span id="mapDisplayArea" class="font-num font-bold text-emerald-700 ml-1">0 ตร.ม. (0-0-0 ไร่)</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="copyMapCoordAndNotify()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs cursor-pointer">
+            <span data-i18n="btnCopyCoord">คัดลอกพิกัด</span>
+          </button>
+          <button onclick="applyMapSelection()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-heading font-bold text-xs sm:text-sm cursor-pointer">
+            <span data-i18n="btnApplyMap">นำพิกัดและขนาดที่ดินไปใช้</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 5. COMPLETE APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    // ==================== BILINGUAL DICTIONARY (PURE ACADEMIC THAI & FORMAL ENGLISH) ====================
+    const I18N = {
+      th: {
+        stageCodeBadge: "ขั้นตอนที่ 02 • AR-02",
+        ecoSubtitle: "ระบบนิเวศสตูดิโอออกแบบสถาปัตยกรรม",
+        previewBadge: "สตูดิโอกำหนดเกณฑ์และคัดเลือกที่ตั้งโครงการสถาปัตยกรรม",
+        previewHeadline: "การศึกษาปัจจัยการเลือกที่ตั้ง สู่การตัดสินใจเชิงประจักษ์ด้วยกฎหมายผังเมืองและฐานข้อมูลวิชาการ",
+        previewDesc: "เครื่องมือการเรียนการสอนระดับปริญญาตรี บังคับลำดับการคิดอย่างเป็นระบบ ตั้งแต่การถอดรหัสพื้นที่อาคารจากฐานข้อมูล 60 โครงการ การตั้งค่าน้ำหนักเกณฑ์ก่อนเห็นที่ดิน การปักหมุดแผนที่จริงตรวจสอบผังสีและราคาประเมิน ไปจนถึงการสังเคราะห์โจทย์บังคับในการออกแบบ",
+        pStep1Title: "โจทย์และกฎหมาย",
+        pStep1Sub: "ฐานข้อมูล 60 โครงการ",
+        pStep2Title: "ค่าน้ำหนัก 100%",
+        pStep2Sub: "ตั้งเกณฑ์ก่อนดูที่ดิน",
+        pStep3Title: "คัดกรอง 3 แปลง",
+        pStep3Sub: "ปักหมุดจริงและผังสี",
+        pStep4Title: "ตารางตัดสินใจ",
+        pStep4Sub: "สังเคราะห์โจทย์ออกแบบ",
+        devLabel: "ผู้พัฒนาสื่อการสอน:",
+        launchPanelTitle: "เริ่มต้นการใช้งานสตูดิโอ",
+        readyStatus: "พร้อมใช้งาน",
+        btnLaunchMain: "เปิดใช้งานระบบ SiteMatch Craft : SMC",
+        btnLaunchDemo: "สาธิตกรณีศึกษาเปรียบเทียบ 3 แปลงทันที",
+        quickJumpLabel: "หรือเลือกเข้าสู่ขั้นตอนที่ต้องการทันที:",
+        qj1: "โจทย์และกฎหมาย",
+        qj2: "ตั้งค่าน้ำหนัก 100%",
+        qj3: "คัดกรอง 3 แปลง",
+        qj4: "ตารางและสรุปผล",
+        appSubHeader: "สตูดิโอกำหนดเกณฑ์และประเมินศักยภาพที่ตั้งโครงการสถาปัตยกรรมอย่างเป็นระบบ",
+        btnOverview: "หน้าภาพรวมระบบ",
+        btnDemoCase: "โหลดกรณีศึกษาตัวอย่าง",
+        btnDemoShort: "ตัวอย่าง",
+        btnSaveFile: "บันทึกแฟ้มงาน",
+        btnLoadFile: "เปิดแฟ้มงาน",
+        tab1Title: "โจทย์และเกณฑ์กฎหมาย",
+        tab1Sub: "60 โครงการ • พื้นที่รวม • เขตทาง",
+        tab2Title: "ค่าน้ำหนักความสำคัญ (100%)",
+        tab2Sub: "ตั้งเกณฑ์ก่อนเห็นที่ดิน",
+        tab3Title: "คัดกรองเกณฑ์วิกฤต 3 แปลง",
+        tab3Sub: "ปักหมุดจริง • ผังสี • ราคาประเมิน",
+        tab4Title: "ตารางตัดสินใจและสรุปผล",
+        tab4Sub: "เปรียบเทียบคะแนน • โจทย์ออกแบบ",
+        s1Badge: "ขั้นตอนที่ 01 / 04 — การกำหนดรายการความต้องการทางสถาปัตยกรรมและเกณฑ์กฎหมาย",
+        s1Header: "กำหนดข้อมูลโจทย์โครงการและเงื่อนไขบังคับทางกฎหมายเบื้องต้น",
+        s1Hint: "เลือกโครงการจากฐานข้อมูล 60 โครงการกรณีศึกษา หรือกำหนดค่าเฉพาะของโครงการ",
+        lblCategory: "1. หมวดประเภทอาคาร (6 หมวดหลัก)",
+        lblProject60: "2. โครงการกรณีศึกษา (ฐานข้อมูล 60 โครงการ)",
+        lblProjectTitle: "ชื่อโครงการที่ศึกษา / ชื่อหัวข้อวิทยานิพนธ์",
+        lblGfa: "พื้นที่อาคารรวม (ตร.ม.)",
+        subGfa: "พื้นที่ใช้สอยรวมทุกชั้น",
+        lblHeight: "ความสูงอาคาร (เมตร)",
+        subHeight: "เกณฑ์อาคารสูง ≥ 23.00 ม.",
+        lblFloors: "จำนวนชั้นอาคาร (ชั้น)",
+        subFloors: "ใช้คำนวณพื้นที่ฐานอาคาร",
+        lblOccupancy: "ผู้ใช้อาคารสูงสุด (คน)",
+        subOccupancy: "ความจุช่วงเวลาหนาแน่น",
+        lblFar: "อัตราส่วนพื้นที่อาคารต่อดิน",
+        subFar: "ข้อกำหนดผังเมืองเบื้องต้น",
+        lblBcr: "อัตราส่วนอาคารปกคลุมดิน (%)",
+        subBcr: "ร้อยละพื้นที่ฐานอาคารสูงสุด",
+        s1CalcTitle: "เกณฑ์บังคับขั้นต่ำตามกฎหมายไทย",
+        s1LawRef: "พ.ร.บ. ควบคุมอาคาร / กฎกระทรวง 33 & 55",
+        outMinAreaLabel: "ขนาดที่ดินขั้นต่ำที่ต้องการ",
+        outMinRoadLabel: "ความกว้างเขตทางขั้นต่ำ",
+        outAllowedZoningTitle: "สีผังเมืองรวมที่สอดคล้องกับประเภทโครงการ:",
+        btnToStep2: "ถัดไป: กำหนดค่าน้ำหนักเกณฑ์ (100%)",
+        s2Badge: "ขั้นตอนที่ 02 / 04 — การกำหนดลำดับความสำคัญก่อนตรวจสอบแปลงที่ดิน",
+        s2Header: "กำหนดค่าน้ำหนักความสำคัญของเกณฑ์ประเมินก่อนดูข้อมูลที่ดิน (ผลรวมต้องเท่ากับ 100%)",
+        btnResetWeights: "ใช้ค่าน้ำหนักแนะนำตามประเภทโครงการ",
+        refCardTitle: "ข้อเสนอแนะเฉพาะโครงการและตำราวิชาการอ้างอิง",
+        refSourceLabel: "บรรณานุกรมอ้างอิงหลัก:",
+        btnBack: "ย้อนกลับ",
+        btnToStep3: "ถัดไป: คัดกรองที่ดิน 3 แปลง",
+        s3ShortTag: "ขั้นตอนที่ 03 / 04",
+        s3Header: "คัดกรองเงื่อนไขตกเกณฑ์ทันที (แปลง ก, แปลง ข, แปลง ค) และตรวจสอบบริบทจริง",
+        reqAreaShort: "ที่ดินขั้นต่ำ:",
+        reqRoadShort: "เขตทางขั้นต่ำ:",
+        funnelLabel: "ระดับความน่าเชื่อถือ:",
+        scaleMacro: "มหภาค",
+        scaleCity: "เมือง",
+        scaleDistrict: "ย่าน",
+        scaleParcel: "แปลงที่ตั้ง",
+        govPortalLabel: "ฐานข้อมูลภาครัฐ:",
+        btnBackStep2: "ย้อนกลับ: ปรับค่าน้ำหนัก",
+        btnToStep4: "ถัดไป: ตารางประเมินคะแนนและสรุปผล",
+        s4MatrixTitle: "ตารางให้คะแนนถ่วงน้ำหนักเปรียบเทียบ 3 แปลง (ระดับ 1–5 คะแนน)",
+        s4RubricHint: "เกณฑ์ระดับคะแนน: 1 = ไม่เหมาะสมมาก • 2 = ต่ำกว่าเกณฑ์ • 3 = ปานกลาง • 4 = ดี • 5 = ดีเยี่ยมมีหลักฐานเชิงประจักษ์รองรับ",
+        rationaleHeader: "บันทึกหลักฐานทางกายภาพและเหตุผลประกอบการให้คะแนน (บังคับระบุในหมวดสำคัญ)",
+        chartTitle: "แผนภูมิแท่งเปรียบเทียบศักยภาพรายหมวด",
+        shortA: "แปลง ก",
+        shortB: "แปลง ข",
+        shortC: "แปลง ค",
+        btnBackStep3: "ย้อนกลับ: ข้อมูลแปลงที่ดิน",
+        btnPrintReport: "พิมพ์รายงานสรุปผล",
+        btnExportCsv: "ส่งออกตารางข้อมูล",
+        btnExportJson: "บันทึกแฟ้มโครงการ",
+        mapModalSub: "ระบบปักหมุดพิกัดและคำนวณพื้นที่แปลงที่ดินจริง",
+        btnJumpCoord: "ไปที่พิกัด",
+        btnSatView: "สลับภาพดาวเทียม",
+        btnUndoPoint: "ย้อนจุดล่าสุด",
+        btnClearMap: "ล้างหมุดทั้งหมด",
+        mapInstruction: "คลิกบนแผนที่เพื่อปักหมุดตำแหน่ง (ปัก 3 จุดขึ้นไปเพื่อคำนวณพื้นที่รูปหลายเหลี่ยมอัตโนมัติ)",
+        lblCenterCoord: "พิกัดศูนย์กลาง:",
+        lblCalcArea: "พื้นที่คำนวณได้:",
+        btnCopyCoord: "คัดลอกพิกัด",
+        btnApplyMap: "นำพิกัดและขนาดที่ดินไปใช้"
+      },
+      en: {
+        stageCodeBadge: "STAGE 02 • AR-02",
+        ecoSubtitle: "Architectural Design Studio Ecosystem",
+        previewBadge: "Architectural Site Selection & Context Evaluation Studio",
+        previewHeadline: "Studying Site Selection Factors Toward Empirical Decisions Anchored in Urban Planning Law and Academic Literature",
+        previewDesc: "An undergraduate studio pedagogy tool enforcing systematic thinking: from decoding GFA across 60 case study projects and setting blind criteria weights, to real map pinning, zoning/appraisal verification, and post-selection architectural design synthesis.",
+        pStep1Title: "Brief & Law",
+        pStep1Sub: "60 Case Projects",
+        pStep2Title: "100% Weighting",
+        pStep2Sub: "Blind Criteria Setup",
+        pStep3Title: "3-Plot Screening",
+        pStep3Sub: "Real Map & Zoning",
+        pStep4Title: "Decision Matrix",
+        pStep4Sub: "Design Synthesis",
+        devLabel: "Developed by:",
+        launchPanelTitle: "Launch Studio Workspace",
+        readyStatus: "Operational",
+        btnLaunchMain: "Launch SiteMatch Craft : SMC",
+        btnLaunchDemo: "Demonstrate 3-Plot Case Study Immediately",
+        quickJumpLabel: "Or jump directly to a specific stage:",
+        qj1: "Brief & Statutory Gate",
+        qj2: "100% Weighting Gate",
+        qj3: "3-Plot Screening Gate",
+        qj4: "Matrix & Synthesis",
+        appSubHeader: "Systematic Architectural Site Selection & Context Evaluation Studio",
+        btnOverview: "System Overview",
+        btnDemoCase: "Load Sample Case Study",
+        btnDemoShort: "Sample",
+        btnSaveFile: "Save Project",
+        btnLoadFile: "Open Project",
+        tab1Title: "Brief & Statutory Gate",
+        tab1Sub: "60 Projects • GFA • Right-of-Way",
+        tab2Title: "Criteria Weighting (100%)",
+        tab2Sub: "Blind Setup Before Site View",
+        tab3Title: "3-Plot Screening Gate",
+        tab3Sub: "Map Pin • Zoning • Appraisal",
+        tab4Title: "Decision Matrix & Synthesis",
+        tab4Sub: "Weighted Comparison • Design Brief",
+        s1Badge: "STAGE 01 / 04 — ARCHITECTURAL PROGRAMMING & STATUTORY GATE",
+        s1Header: "Project Brief & Preliminary Statutory Constraints",
+        s1Hint: "Select from the 60-project case study database or customize project metrics",
+        lblCategory: "1. Building Category (6 Core Domains)",
+        lblProject60: "2. Case Study Project (60-Project Database)",
+        lblProjectTitle: "Project / Thesis Title",
+        lblGfa: "Gross Floor Area (sq.m.)",
+        subGfa: "Total floor area across all levels",
+        lblHeight: "Building Height (m)",
+        subHeight: "High-rise threshold ≥ 23.00 m",
+        lblFloors: "Number of Floors",
+        subFloors: "Used to compute average floor plate",
+        lblOccupancy: "Peak Occupancy (Persons)",
+        subOccupancy: "Maximum simultaneous users",
+        lblFar: "Floor Area Ratio (FAR)",
+        subFar: "Preliminary zoning allowance",
+        lblBcr: "Building Coverage Ratio (BCR %)",
+        subBcr: "Maximum site footprint percentage",
+        s1CalcTitle: "Thai Statutory Minimum Thresholds",
+        s1LawRef: "Building Control Act B.E. 2522 / Min. Reg. 33 & 55",
+        outMinAreaLabel: "Minimum Required Site Area",
+        outMinRoadLabel: "Minimum Right-of-Way Width",
+        outAllowedZoningTitle: "Permitted Comprehensive Zoning Colors:",
+        btnToStep2: "Next: Criteria Weighting (100%)",
+        s2Badge: "STAGE 02 / 04 — BLIND WEIGHTING GATE",
+        s2Header: "Set Evaluation Criteria Weights Before Viewing Sites (Must Total 100%)",
+        btnResetWeights: "Apply Recommended Project Weights",
+        refCardTitle: "Project-Specific Guidance & Academic Citations",
+        refSourceLabel: "Core Academic References:",
+        btnBack: "Back",
+        btnToStep3: "Next: Screen 3 Candidate Sites",
+        s3ShortTag: "STAGE 03 / 04",
+        s3Header: "Disqualifying Criteria Screening (Site A, Site B, Site C) & Real Context Verification",
+        reqAreaShort: "Min Site Area:",
+        reqRoadShort: "Min Road Width:",
+        funnelLabel: "3-Scale Credibility:",
+        scaleMacro: "Macro",
+        scaleCity: "City",
+        scaleDistrict: "District",
+        scaleParcel: "Site Parcel",
+        govPortalLabel: "Official Portals:",
+        btnBackStep2: "Back: Adjust Weights",
+        btnToStep4: "Next: Decision Matrix & Synthesis",
+        s4MatrixTitle: "Weighted Multi-Criteria Decision Matrix (1–5 Scale)",
+        s4RubricHint: "Rubric: 1 = Unsuitable • 2 = Below Standard • 3 = Moderate • 4 = Good • 5 = Exemplary with Empirical Evidence",
+        rationaleHeader: "Physical Evidence & Scoring Rationale (Mandatory for Top-Weighted Criteria)",
+        chartTitle: "Category Potential Grouped Bar Chart",
+        shortA: "Site A",
+        shortB: "Site B",
+        shortC: "Site C",
+        btnBackStep3: "Back: Candidate Sites",
+        btnPrintReport: "Print Summary Report",
+        btnExportCsv: "Export Table (CSV)",
+        btnExportJson: "Save Project File (JSON)",
+        mapModalSub: "Real Coordinate Pinning & Geodesic Polygon Area Calculator",
+        btnJumpCoord: "Go to Coord",
+        btnSatView: "Toggle Satellite",
+        btnUndoPoint: "Undo Last Point",
+        btnClearMap: "Clear All Pins",
+        mapInstruction: "Click on the map to place pins (place 3 or more vertices to auto-calculate polygon area)",
+        lblCenterCoord: "Center Coordinate:",
+        lblCalcArea: "Calculated Area:",
+        btnCopyCoord: "Copy Coordinates",
+        btnApplyMap: "Apply Coordinates & Area"
+      }
+    };
+
+    // ==================== COMPLETE 60 ABC PROJECTS DATABASE (PURE ACADEMIC THAI) ====================
+    const ABC_DATABASE = [
+      {
+        id: "cat1",
+        nameTh: "1. อาคารพักอาศัย (10 โครงการ)",
+        nameEn: "1. Residential Buildings (10 Projects)",
+        allowedZones: ["yellow", "orange", "brown", "red"],
+        allowedTextTh: "สีเหลือง (ย.1–ย.4), สีส้ม (ย.5–ย.7), สีน้ำตาล (ย.8–ย.10), สีแดง (พ.1–พ.5)",
+        allowedTextEn: "Yellow (Low-Density Res.), Orange (Med-Density), Brown (High-Density), Red (Commercial)",
+        recWeights: [20, 20, 20, 25, 15],
+        adviceTh: "โครงการพักอาศัยต้องให้ความสำคัญสูงสุดกับสภาพแวดล้อมที่เงียบสงบ ปลอดภัยจากน้ำท่วม คุณภาพอากาศ ระยะร่นเพื่อความเป็นส่วนตัว และทางเดินเท้าที่เข้าถึงขนส่งสาธารณะได้อย่างปลอดภัย",
+        adviceEn: "Residential projects prioritize acoustic tranquility, flood resilience, air quality, privacy setbacks, and safe pedestrian access to public transit.",
+        citation: "Lynch, K. & Hack, G. (1984). Site Planning (3rd ed.). MIT Press; De Chiara, J. & Crosbie, M. J. (2001). Time-Saver Standards for Building Types.",
+        projects: [
+          { id: "p1_1", nameTh: "บ้านพักอาศัยยืดหยุ่นสำหรับผู้สูงอายุ", nameEn: "Adaptive Senior Residence", gfa: 450, height: 8, floors: 2, occ: 12, far: 1.5, bcr: 50 },
+          { id: "p1_2", nameTh: "อาคารชุดพักอาศัยรวมสมัยใหม่", nameEn: "Contemporary Shared-Living Condominium", gfa: 6800, height: 22, floors: 7, occ: 240, far: 4.0, bcr: 60 },
+          { id: "p1_3", nameTh: "หอพักนักศึกษา", nameEn: "Student Dormitory", gfa: 5400, height: 20, floors: 6, occ: 220, far: 3.5, bcr: 60 },
+          { id: "p1_4", nameTh: "บ้านพักตากอากาศเชิงนิเวศ", nameEn: "Eco-Conservation Resort Villa", gfa: 2400, height: 8, floors: 2, occ: 80, far: 1.0, bcr: 35 },
+          { id: "p1_5", nameTh: "อาคารพักอาศัยกึ่งสำนักงาน", nameEn: "Integrated Home-Office Residence", gfa: 1200, height: 14, floors: 4, occ: 45, far: 2.5, bcr: 70 },
+          { id: "p1_6", nameTh: "บ้านพักอาศัยหลายช่วงวัย", nameEn: "Multi-Generational Residence", gfa: 650, height: 10, floors: 3, occ: 18, far: 1.5, bcr: 50 },
+          { id: "p1_7", nameTh: "อาคารชุดพักอาศัยใกล้ระบบขนส่งมวลชน", nameEn: "Transit-Oriented Condominium", gfa: 18500, height: 48, floors: 15, occ: 650, far: 6.0, bcr: 60 },
+          { id: "p1_8", nameTh: "สโมสรพักผ่อนชุมชน", nameEn: "Residential Community Clubhouse", gfa: 1800, height: 10, floors: 2, occ: 120, far: 1.5, bcr: 45 },
+          { id: "p1_9", nameTh: "ศูนย์พักพิงชั่วคราว", nameEn: "Temporary Relief Shelter", gfa: 3200, height: 9, floors: 2, occ: 300, far: 2.0, bcr: 50 },
+          { id: "p1_10", nameTh: "ห้องพักอาศัยพร้อมบริการ", nameEn: "Serviced Apartment Residence", gfa: 8200, height: 26, floors: 8, occ: 280, far: 4.5, bcr: 60 }
+        ]
+      },
+      {
+        id: "cat2",
+        nameTh: "2. อาคารการศึกษาและวัฒนธรรม (10 โครงการ)",
+        nameEn: "2. Education & Cultural Buildings (10 Projects)",
+        allowedZones: ["yellow", "orange", "brown", "red", "white_green"],
+        allowedTextTh: "สีเหลือง (ขนาดเล็ก), สีส้ม, สีน้ำตาล, สีแดง และสีขาวมีกรอบและเส้นทแยงสีเขียว (เฉพาะกิจ)",
+        allowedTextEn: "Yellow (Small-Scale), Orange, Brown, Red, and White-Green Diagonal (Institutional)",
+        recWeights: [20, 25, 25, 20, 10],
+        adviceTh: "สถานศึกษาและแหล่งเรียนรู้ต้องคำนึงถึงความปลอดภัยของการเดินเท้า จุดรับ-ส่งผู้เรียนที่แยกจากถนนสายหลัก การเข้าถึงระบบขนส่งสาธารณะ และพื้นที่เปิดโล่งเชื่อมโยงกับบริบททางวัฒนธรรมของชุมชน",
+        adviceEn: "Educational and cultural facilities require safe pedestrian networks, dedicated drop-off zones separated from arterial traffic, transit access, and open civic plazas.",
+        citation: "White, E. T. (1983). Site Analysis: Diagramming Information for Architectural Design; LaGro, J. A. (2013). Site Analysis (3rd ed.). Wiley.",
+        projects: [
+          { id: "p2_1", nameTh: "พื้นที่สร้างสรรค์เยาวชน", nameEn: "Youth Creative & Learning Hub", gfa: 4200, height: 15, floors: 3, occ: 320, far: 2.5, bcr: 50 },
+          { id: "p2_2", nameTh: "ห้องสมุดดิจิทัล", nameEn: "Digital Public Library", gfa: 4800, height: 16, floors: 4, occ: 350, far: 3.0, bcr: 55 },
+          { id: "p2_3", nameTh: "พิพิธภัณฑ์ศิลปะร่วมสมัย", nameEn: "Contemporary Art Museum", gfa: 6500, height: 18, floors: 3, occ: 450, far: 2.5, bcr: 50 },
+          { id: "p2_4", nameTh: "ศูนย์ฝึกอบรมวิชาชีพ", nameEn: "Vocational Training Center", gfa: 5200, height: 14, floors: 3, occ: 300, far: 2.5, bcr: 55 },
+          { id: "p2_5", nameTh: "ศูนย์การเรียนรู้วิทยาศาสตร์", nameEn: "Science Learning Center", gfa: 7600, height: 20, floors: 4, occ: 550, far: 3.0, bcr: 50 },
+          { id: "p2_6", nameTh: "โรงเรียนประถมศึกษาทางเลือก", nameEn: "Alternative Primary School", gfa: 4600, height: 12, floors: 3, occ: 400, far: 1.5, bcr: 40 },
+          { id: "p2_7", nameTh: "อาคารเรียนคณะสถาปัตยกรรมศาสตร์", nameEn: "Faculty of Architecture Building", gfa: 9200, height: 22, floors: 5, occ: 650, far: 3.0, bcr: 55 },
+          { id: "p2_8", nameTh: "หอจดหมายเหตุ", nameEn: "Public Archive Center", gfa: 3400, height: 12, floors: 3, occ: 160, far: 2.0, bcr: 50 },
+          { id: "p2_9", nameTh: "ศูนย์การเรียนรู้เกษตรนิเวศ", nameEn: "Agro-Ecology Learning Center", gfa: 2600, height: 9, floors: 2, occ: 180, far: 1.0, bcr: 30 },
+          { id: "p2_10", nameTh: "ศูนย์ดนตรีร่วมสมัย", nameEn: "Contemporary Music Center", gfa: 5800, height: 18, floors: 3, occ: 480, far: 3.0, bcr: 55 }
+        ]
+      },
+      {
+        id: "cat3",
+        nameTh: "3. อาคารสำนักงานและพาณิชยกรรม (10 โครงการ)",
+        nameEn: "3. Office & Commercial Buildings (10 Projects)",
+        allowedZones: ["orange", "brown", "red"],
+        allowedTextTh: "สีแดง (พาณิชยกรรม พ.1–พ.5), สีน้ำตาล (ย.8–ย.10), สีส้ม (เฉพาะตามเงื่อนไขความกว้างถนน)",
+        allowedTextEn: "Red (Commercial P.1–P.5), Brown (High-Density Res.), Orange (Subject to Road Width)",
+        recWeights: [20, 25, 25, 10, 20],
+        adviceTh: "โครงการพาณิชยกรรมและสำนักงานจำเป็นต้องประเมินศักยภาพการมองเห็นจากถนนสายหลัก กำลังซื้อและกลุ่มเป้าหมายในรัศมีบริการ รวมถึงความคุ้มค่าของอัตราส่วนพื้นที่อาคารต่อพื้นที่ดิน (FAR) และต้นทุนที่ดิน",
+        adviceEn: "Commercial and office developments depend on arterial visibility, catchment purchasing power, FAR development yield, and land cost feasibility.",
+        citation: "Peña, W. M. & Parshall, S. A. (2012). Problem Seeking: An Architectural Programming Primer (5th ed.). Wiley.",
+        projects: [
+          { id: "p3_1", nameTh: "อาคารสำนักงานสร้างสรรค์", nameEn: "Creative Office Building", gfa: 8500, height: 28, floors: 8, occ: 550, far: 5.0, bcr: 65 },
+          { id: "p3_2", nameTh: "พื้นที่ปฏิบัติงานร่วมสมัย", nameEn: "Contemporary Co-Working Space", gfa: 3600, height: 15, floors: 4, occ: 280, far: 3.5, bcr: 65 },
+          { id: "p3_3", nameTh: "ศูนย์การค้าชุมชน", nameEn: "Neighborhood Retail Center", gfa: 7400, height: 14, floors: 3, occ: 680, far: 3.0, bcr: 60 },
+          { id: "p3_4", nameTh: "ร้านค้าปลีกชุมชน", nameEn: "Community Retail Pavilion", gfa: 1800, height: 9, floors: 2, occ: 160, far: 2.0, bcr: 60 },
+          { id: "p3_5", nameTh: "โรงแรมขนาดเล็กเชิงเอกลักษณ์", nameEn: "Architectural Boutique Hotel", gfa: 6200, height: 22, floors: 7, occ: 260, far: 4.5, bcr: 60 },
+          { id: "p3_6", nameTh: "ที่พักเชิงวัฒนธรรม", nameEn: "Cultural Heritage Lodge", gfa: 1600, height: 9, floors: 2, occ: 75, far: 1.5, bcr: 45 },
+          { id: "p3_7", nameTh: "ตลาดสดสมัยใหม่", nameEn: "Modern Hygienic Market", gfa: 4200, height: 10, floors: 2, occ: 520, far: 2.0, bcr: 60 },
+          { id: "p3_8", nameTh: "ศูนย์อาหาร", nameEn: "Culinary Hall & Dining Center", gfa: 2800, height: 10, floors: 2, occ: 380, far: 2.5, bcr: 60 },
+          { id: "p3_9", nameTh: "ศูนย์ประชุมและสัมมนา", nameEn: "Convention & Seminar Center", gfa: 14500, height: 22, floors: 4, occ: 1400, far: 4.0, bcr: 60 },
+          { id: "p3_10", nameTh: "พื้นที่จัดแสดงสินค้า", nameEn: "Product Exhibition Hall", gfa: 6800, height: 16, floors: 3, occ: 480, far: 3.0, bcr: 60 }
+        ]
+      },
+      {
+        id: "cat4",
+        nameTh: "4. อาคารสาธารณสุขและสวัสดิการ (10 โครงการ)",
+        nameEn: "4. Healthcare & Welfare Buildings (10 Projects)",
+        allowedZones: ["yellow", "orange", "brown", "red"],
+        allowedTextTh: "สีส้ม, สีน้ำตาล, สีแดง (สีเหลืองอนุญาตเฉพาะคลินิกและสถานพยาบาลขนาดเล็ก)",
+        allowedTextEn: "Orange, Brown, Red (Yellow permitted only for small clinics and day-care centers)",
+        recWeights: [20, 30, 15, 25, 10],
+        adviceTh: "สถานพยาบาลและสวัสดิการมีเกณฑ์บังคับวิกฤตด้านการเข้าถึงฉุกเฉิน ถนนหน้าแปลงต้องกว้างคล่องตัว มีทางเข้า-ออกรถพยาบาลแยกอิสระ ปลอดพื้นที่น้ำท่วมซ้ำซาก และห่างไกลมลภาวะทางเสียงและฝุ่นละออง",
+        adviceEn: "Healthcare facilities enforce critical access criteria: wide right-of-way for ambulances, segregated emergency entry, zero flood history, and low acoustic/particulate pollution.",
+        citation: "De Chiara, J. & Crosbie, M. J. (2001). Time-Saver Standards for Building Types (4th ed.); LaGro, J. A. (2013). Site Analysis.",
+        projects: [
+          { id: "p4_1", nameTh: "สถานพยาบาลเวชกรรม", nameEn: "Medical & Diagnostic Clinic", gfa: 1800, height: 12, floors: 3, occ: 140, far: 2.5, bcr: 55 },
+          { id: "p4_2", nameTh: "ศูนย์ฟื้นฟูสมรรถภาพและสุขภาพ", nameEn: "Physical Rehabilitation & Health Center", gfa: 3800, height: 14, floors: 3, occ: 220, far: 2.5, bcr: 50 },
+          { id: "p4_3", nameTh: "ศูนย์พัฒนาเด็กปฐมวัย", nameEn: "Early Childhood Development Center", gfa: 1600, height: 8, floors: 2, occ: 150, far: 1.5, bcr: 45 },
+          { id: "p4_4", nameTh: "พื้นที่เล่นเพื่อพัฒนาการเด็ก", nameEn: "Child Developmental Play Center", gfa: 1400, height: 8, floors: 2, occ: 120, far: 1.5, bcr: 45 },
+          { id: "p4_5", nameTh: "ศูนย์บริการสาธารณสุขชุมชน", nameEn: "Community Public Health Center", gfa: 2800, height: 12, floors: 3, occ: 260, far: 2.5, bcr: 55 },
+          { id: "p4_6", nameTh: "ศูนย์เวชศาสตร์ป้องกัน", nameEn: "Preventive Medicine Center", gfa: 4200, height: 16, floors: 4, occ: 280, far: 3.0, bcr: 55 },
+          { id: "p4_7", nameTh: "ศูนย์ธาราบำบัด", nameEn: "Hydrotherapy Center", gfa: 3400, height: 10, floors: 2, occ: 180, far: 2.0, bcr: 50 },
+          { id: "p4_8", nameTh: "สถานสงเคราะห์ผู้พิการ", nameEn: "Welfare Center for Persons with Disabilities", gfa: 3600, height: 10, floors: 2, occ: 200, far: 2.0, bcr: 45 },
+          { id: "p4_9", nameTh: "โรงพยาบาลชุมชน", nameEn: "Community General Hospital", gfa: 11500, height: 22, floors: 5, occ: 750, far: 3.5, bcr: 50 },
+          { id: "p4_10", nameTh: "ศูนย์ทันตกรรมเฉพาะทาง", nameEn: "Specialized Dental Center", gfa: 2200, height: 12, floors: 3, occ: 160, far: 2.5, bcr: 55 }
+        ]
+      },
+      {
+        id: "cat5",
+        nameTh: "5. อาคารนันทนาการและกีฬา (10 โครงการ)",
+        nameEn: "5. Recreation & Sports Buildings (10 Projects)",
+        allowedZones: ["yellow", "orange", "brown", "red", "green"],
+        allowedTextTh: "สีส้ม, สีน้ำตาล, สีแดง, สีเขียว (นันทนาการเปิดโล่ง) และสีเหลือง (ขนาดย่อม)",
+        allowedTextEn: "Orange, Brown, Red, Green (Open Recreation), and Yellow (Neighborhood Scale)",
+        recWeights: [20, 25, 25, 15, 15],
+        adviceTh: "อาคารกีฬาและนันทนาการรองรับผู้ใช้งานพร้อมกันจำนวนมากในช่วงเวลาเร่งด่วน จึงต้องตรวจสอบความกว้างเขตทางสำหรับการระบายคนและยานพาหนะ รวมถึงแนวกันชนเสียงรบกวนต่อชุมชนข้างเคียง",
+        adviceEn: "Sports and recreation venues handle high peak crowd evacuation; site selection must verify right-of-way dispersal capacity and acoustic buffers for adjacent neighborhoods.",
+        citation: "Lynch, K. & Hack, G. (1984). Site Planning (3rd ed.); White, E. T. (1983). Site Analysis.",
+        projects: [
+          { id: "p5_1", nameTh: "ศูนย์กีฬาในร่ม", nameEn: "Indoor Sports Arena", gfa: 6400, height: 16, floors: 2, occ: 850, far: 2.0, bcr: 50 },
+          { id: "p5_2", nameTh: "สถานออกกำลังกายและเสริมสร้างสมรรถภาพ", nameEn: "Physical Conditioning & Fitness Center", gfa: 2400, height: 12, floors: 3, occ: 220, far: 3.0, bcr: 60 },
+          { id: "p5_3", nameTh: "ศูนย์นันทนาการเยาวชน", nameEn: "Youth Recreation Center", gfa: 3200, height: 10, floors: 2, occ: 320, far: 2.0, bcr: 50 },
+          { id: "p5_4", nameTh: "ลานกีฬาผาดโผนกลางแจ้ง", nameEn: "Outdoor Action Sports Plaza", gfa: 2200, height: 9, floors: 2, occ: 350, far: 1.5, bcr: 40 },
+          { id: "p5_5", nameTh: "สถานบริการวารีบำบัดและผ่อนคลาย", nameEn: "Hydrotherapy & Relaxation Sanctuary", gfa: 2600, height: 9, floors: 2, occ: 120, far: 1.5, bcr: 40 },
+          { id: "p5_6", nameTh: "ศูนย์ธรรมชาติบำบัด", nameEn: "Nature Therapy Center", gfa: 1800, height: 8, floors: 2, occ: 160, far: 1.0, bcr: 30 },
+          { id: "p5_7", nameTh: "โรงละครกล่องดำ", nameEn: "Black Box Theater", gfa: 2800, height: 14, floors: 3, occ: 280, far: 3.0, bcr: 60 },
+          { id: "p5_8", nameTh: "สโมสรผู้สูงอายุ", nameEn: "Senior Social & Wellness Club", gfa: 2400, height: 9, floors: 2, occ: 180, far: 1.5, bcr: 45 },
+          { id: "p5_9", nameTh: "ศูนย์กีฬาทางน้ำ", nameEn: "Aquatic Sports Complex", gfa: 5600, height: 14, floors: 2, occ: 550, far: 2.0, bcr: 50 },
+          { id: "p5_10", nameTh: "ศูนย์การแข่งขันกีฬาอิเล็กทรอนิกส์", nameEn: "Electronic Sports Arena", gfa: 4500, height: 15, floors: 3, occ: 520, far: 3.5, bcr: 60 }
+        ]
+      },
+      {
+        id: "cat6",
+        nameTh: "6. อาคารขนส่งและอุตสาหกรรมเบา (10 โครงการ)",
+        nameEn: "6. Transport & Light Industry Buildings (10 Projects)",
+        allowedZones: ["purple", "light_purple", "red", "green"],
+        allowedTextTh: "สีม่วง (อุตสาหกรรม อ.1–อ.3), สีม่วงอ่อน (คลังสินค้า), สีแดง (สถานีขนส่ง), สีเขียว (แปรรูปเกษตร)",
+        allowedTextEn: "Purple (Industrial), Light Purple (Warehousing), Red (Transit Hubs), Green (Agro-Processing)",
+        recWeights: [30, 25, 10, 20, 15],
+        adviceTh: "โครงการกลุ่มขนส่งและอุตสาหกรรมเบามีข้อจำกัดเข้มงวดด้านกฎหมายผังเมืองรวมและ พ.ร.บ. โรงงาน ต้องตรวจสอบสีผังเมืองที่อนุญาต รัศมีวงเลี้ยวรถบรรทุก และระบบสาธารณูปโภคกำลังสูงเป็นอันดับแรก",
+        adviceEn: "Transport and light industrial facilities face strict statutory zoning and Factory Act controls; comprehensive zoning color, heavy vehicle turning radii, and high-capacity utilities are paramount.",
+        citation: "LaGro, J. A. (2013). Site Analysis: Informing Context-Sensitive and Sustainable Site Planning and Design (3rd ed.). Wiley.",
+        projects: [
+          { id: "p6_1", nameTh: "ศูนย์ขนส่งผู้โดยสาร", nameEn: "Passenger Transport Terminal", gfa: 11200, height: 18, floors: 3, occ: 1500, far: 3.5, bcr: 55 },
+          { id: "p6_2", nameTh: "โรงงานหัตถกรรมและงานฝีมือ", nameEn: "Artisanal Craft Workshop", gfa: 2600, height: 10, floors: 2, occ: 120, far: 2.0, bcr: 55 },
+          { id: "p6_3", nameTh: "ห้องปฏิบัติการวิจัยและพัฒนา", nameEn: "Research & Development Laboratory", gfa: 5400, height: 18, floors: 4, occ: 280, far: 3.5, bcr: 55 },
+          { id: "p6_4", nameTh: "ศูนย์กระจายสินค้า", nameEn: "Logistics & Distribution Center", gfa: 9600, height: 14, floors: 2, occ: 180, far: 2.5, bcr: 60 },
+          { id: "p6_5", nameTh: "ศูนย์แปรรูปผลผลิตทางการเกษตร", nameEn: "Agricultural Produce Processing Facility", gfa: 3800, height: 12, floors: 2, occ: 140, far: 1.5, bcr: 45 },
+          { id: "p6_6", nameTh: "สถานีรถไฟฟ้าขนส่งมวลชน", nameEn: "Mass Rapid Transit Station", gfa: 8800, height: 18, floors: 3, occ: 1800, far: 4.0, bcr: 60 },
+          { id: "p6_7", nameTh: "ท่าเทียบเรือโดยสาร", nameEn: "Passenger Ferry Pier Terminal", gfa: 2400, height: 10, floors: 2, occ: 450, far: 1.5, bcr: 45 },
+          { id: "p6_8", nameTh: "โรงงานผลิตอาหารมาตรฐานปลอดภัย", nameEn: "Certified Hygienic Food Processing Plant", gfa: 4800, height: 12, floors: 2, occ: 180, far: 2.5, bcr: 55 },
+          { id: "p6_9", nameTh: "ศูนย์ควบคุมอากาศยานไร้คนขับ", nameEn: "Unmanned Aerial Vehicle Operations Hub", gfa: 3200, height: 12, floors: 2, occ: 110, far: 2.0, bcr: 45 },
+          { id: "p6_10", nameTh: "ศูนย์คัดแยกและแปรรูปวัสดุใช้แล้ว", nameEn: "Material Recovery & Recycling Center", gfa: 4400, height: 12, floors: 2, occ: 130, far: 2.0, bcr: 50 }
+        ]
+      }
+    ];
+
+    // ==================== 5 EVALUATION CRITERIA DEFINITIONS ====================
+    const CRITERIA_META = [
+      {
+        id: "c1",
+        titleTh: "1. กฎหมาย ผังเมือง และศักยภาพการพัฒนา",
+        titleEn: "1. Statutory Law, Zoning & Development Potential",
+        descTh: "ความสอดคล้องกับสีผังเมืองรวม ระยะร่นตามกฎหมาย ศักยภาพ FAR/BCR และข้อจำกัดความสูง",
+        descEn: "Alignment with comprehensive zoning colors, legal setbacks, FAR/BCR yield, and height limits."
+      },
+      {
+        id: "c2",
+        titleTh: "2. การเข้าถึง โครงข่ายคมนาคม และจุดเชื่อมต่อ",
+        titleEn: "2. Accessibility, Transit Network & Connectivity",
+        descTh: "ความกว้างเขตทาง จุดเข้า-ออกยานพาหนะ ทางเท้าปลอดภัย และการเชื่อมต่อขนส่งสาธารณะที่เหมาะสม",
+        descEn: "Right-of-way width, vehicular ingress/egress, pedestrian safety, and appropriate public transit links."
+      },
+      {
+        id: "c3",
+        titleTh: "3. บริบทชุมชน เศรษฐกิจ และประวัติศาสตร์พื้นที่",
+        titleEn: "3. Socio-Economic Context, Culture & Site History",
+        descTh: "กลุ่มเป้าหมายในรัศมีบริการ กิจกรรมเกื้อหนุนทางเศรษฐกิจ อัตลักษณ์ย่าน และประวัติการใช้ที่ดินเดิม",
+        descEn: "Target user catchment, economic synergy, cultural identity, and past land-use memory."
+      },
+      {
+        id: "c4",
+        titleTh: "4. สภาพแวดล้อมทางกายภาพ ภูมิอากาศ และสาธารณูปโภค",
+        titleEn: "4. Physical Environment, Microclimate & Utilities",
+        descTh: "สถิติน้ำท่วมในอดีต ระดับดิน ทิศทางแดด-ลม มลภาวะทางเสียง/ฝุ่น และขีดความสามารถระบบสาธารณูปโภค",
+        descEn: "Historical flood records, ground elevation, solar/wind orientation, noise/air quality, and utility capacity."
+      },
+      {
+        id: "c5",
+        titleTh: "5. ความเป็นไปได้ทางการเงินและการก่อสร้าง",
+        titleEn: "5. Financial Feasibility & Constructability",
+        descTh: "ราคาประเมินที่ดินเทียบกับมูลค่าโครงการ รูปร่างและสัดส่วนแปลงที่ดิน สภาพชั้นดิน และข้อจำกัดการก่อสร้าง",
+        descEn: "Land appraisal cost vs. project yield, parcel geometry, soil conditions, and construction logistics."
+      }
+    ];
+
+    // ==================== THAI COMPREHENSIVE PLAN ZONING COLORS ====================
+    const ZONING_OPTIONS = [
+      { code: "yellow", labelTh: "สีเหลือง (ย.1–ย.4) : ที่อยู่อาศัยหนาแน่นน้อย", labelEn: "Yellow (Y.1–Y.4) : Low-Density Residential" },
+      { code: "orange", labelTh: "สีส้ม (ย.5–ย.7) : ที่อยู่อาศัยหนาแน่นปานกลาง", labelEn: "Orange (Y.5–Y.7) : Medium-Density Residential" },
+      { code: "brown", labelTh: "สีน้ำตาล (ย.8–ย.10) : ที่อยู่อาศัยหนาแน่นมาก", labelEn: "Brown (Y.8–Y.10) : High-Density Residential" },
+      { code: "red", labelTh: "สีแดง (พ.1–พ.5) : พาณิชยกรรมและศูนย์กลางเมือง", labelEn: "Red (P.1–P.5) : Commercial & Urban Core" },
+      { code: "purple", labelTh: "สีม่วง (อ.1–อ.3) : อุตสาหกรรมและคลังสินค้า", labelEn: "Purple (I.1–I.3) : Industrial & Warehousing" },
+      { code: "light_purple", labelTh: "สีม่วงอ่อน : คลังสินค้าและอุตสาหกรรมเฉพาะกิจ", labelEn: "Light Purple : Specialized Light Industry" },
+      { code: "green", labelTh: "สีเขียว (ก.1–ก.4) : ชนบทและเกษตรกรรม", labelEn: "Green (R.1–R.4) : Rural & Agricultural" },
+      { code: "white_green", labelTh: "สีขาวมีกรอบและเส้นทแยงสีเขียว : อนุรักษ์ชนบทฯ", labelEn: "White-Green Diagonal : Rural Conservation" }
+    ];
+
+    // ==================== APPLICATION STATE ====================
+    let appState = {
+      lang: "th",
+      currentStep: 1,
+      categoryIndex: 1,
+      projectIndex: 0,
+      projectName: "พื้นที่สร้างสรรค์เยาวชน (กรณีศึกษา จ.นนทบุรี)",
+      gfa: 4200,
+      height: 15,
+      floors: 3,
+      occupancy: 320,
+      far: 2.5,
+      bcr: 50,
+      weights: [20, 25, 25, 20, 10],
+      sites: [
+        {
+          id: "A",
+          nameTh: "แปลง ก : ที่ดินติดถนนรัตนาธิเบศร์ (ใกล้สถานีรถไฟฟ้า)",
+          nameEn: "Site A : Rattanathibet Arterial Plot (Near MRT Station)",
+          location: "ต.บางกระสอ อ.เมืองนนทบุรี จ.นนทบุรี",
+          lat: 13.8612,
+          lng: 100.5134,
+          area: 2800,
+          roadWidth: 18.0,
+          zoning: "red",
+          appraisalPerWah: 145000,
+          floodHistory: "none",
+          utilityReady: "ready",
+          waterwaySetbackOk: true,
+          pastUse: "พื้นที่พาณิชยกรรมเดิมและลานจอดรถถมแน่น ไม่พบข้อพิพาทชุมชน",
+          feasibilityEcon: "อยู่ในย่านศูนย์กลางเมืองนนทบุรี มีกำลังซื้อและผู้ปกครอง/เยาวชนเดินทางสะดวก",
+          feasibilitySoc: "รองรับนักเรียนและนักศึกษาจากสถานศึกษารอบข้างในรัศมี 3 กม. กว่า 15,000 คน",
+          feasibilityEnv: "ติดถนนใหญ่มีเสียงรบกวนด้านหน้า ต้องออกแบบแนวกันชนต้นไม้และยกระดับพื้น 0.60 ม.",
+          feasibilityCult: "เชื่อมต่อย่านศูนย์ราชการและพื้นที่สาธารณะสมัยใหม่ของจังหวัดนนทบุรี",
+          scores: [5, 5, 4, 3, 3],
+          rationale: "ห่างทางขึ้น-ลงรถไฟฟ้า 180 ม. เขตทางกว้าง 18 ม. ผ่านเกณฑ์อาคารขนาดใหญ่ แต่ราคาประเมินที่ดินสูง"
+        },
+        {
+          id: "B",
+          nameTh: "แปลง ข : ที่ดินริมคลองอ้อมนนท์ (ซอยวัดเฉลิมพระเกียรติ)",
+          nameEn: "Site B : Khlong Om Non Waterfront Plot",
+          location: "ต.บางศรีเมือง อ.เมืองนนทบุรี จ.นนทบุรี",
+          lat: 13.8485,
+          lng: 100.4892,
+          area: 3600,
+          roadWidth: 5.5,
+          zoning: "orange",
+          appraisalPerWah: 55000,
+          floodHistory: "seasonal",
+          utilityReady: "partial",
+          waterwaySetbackOk: false,
+          pastUse: "สวนผลไม้เก่าและบ้านพักอาศัยริมน้ำ มีประวัติระดับน้ำคลองเอ่อล้นช่วงน้ำทะเลหนุน",
+          feasibilityEcon: "ราคาที่ดินประหยัดกว่าแปลงติดถนนใหญ่เกือบ 3 เท่า",
+          feasibilitySoc: "บรรยากาศชุมชนดั้งเดิมสงบ เหมาะกับงานศิลปะและหัตถกรรมท้องถิ่น",
+          feasibilityEnv: "ติดคลองอ้อมนนท์ ต้องเว้นระยะร่นริมน้ำตามกฎกระทรวง 55 และยกพื้นหนีน้ำท่วม",
+          feasibilityCult: "สอดคล้องกับอัตลักษณ์วิถีชีวิตริมคลองและมรดกทางวัฒนธรรมเมืองนนทบุรี",
+          scores: [2, 2, 5, 4, 5],
+          rationale: "บรรยากาศริมคลองดีมากและราคาถูก แต่ถนนซอยกว้างเพียง 5.50 ม. ไม่ผ่านเกณฑ์อาคารขนาดใหญ่ 6.00 ม."
+        },
+        {
+          id: "C",
+          nameTh: "แปลง ค : ที่ดินหัวมุมถนนเลี่ยงเมืองนนทบุรี–สนามบินน้ำ",
+          nameEn: "Site C : Nonthaburi Bypass Corner Plot",
+          location: "ต.ท่าทราย อ.เมืองนนทบุรี จ.นนทบุรี",
+          lat: 13.8764,
+          lng: 100.5018,
+          area: 3200,
+          roadWidth: 24.0,
+          zoning: "orange",
+          appraisalPerWah: 85000,
+          floodHistory: "none",
+          utilityReady: "ready",
+          waterwaySetbackOk: true,
+          pastUse: "ที่ดินว่างเปล่าปรับระดับแล้ว ใกล้ย่านที่อยู่อาศัยและสถานที่ราชการ",
+          feasibilityEcon: "ราคาประเมินปานกลาง คุ้มค่าต่อการลงทุนก่อสร้างและจัดสรรพื้นที่จอดรถได้เพียงพอ",
+          feasibilitySoc: "เข้าถึงง่ายทั้งรถยนต์ส่วนตัวและรถโดยสารประจำทางสายหลัก เชื่อมชุมชนสนามบินน้ำ",
+          feasibilityEnv: "แปลงหัวมุมเปิดรับลมตะวันตกเฉียงใต้ได้ดี ระบบระบายน้ำถนนหลักสมบูรณ์",
+          feasibilityCult: "อยู่ใกล้แหล่งเรียนรู้และพิพิธภัณฑ์ของจังหวัด สามารถสร้างเครือข่ายการเรียนรู้ร่วมกัน",
+          scores: [4, 4, 4, 4, 4],
+          rationale: "แปลงหัวมุมถนนกว้าง 24 ม. ปลอดน้ำท่วม ราคาที่ดินสมเหตุสมผลและวางผังแยกจุดรับ-ส่งได้ปลอดภัย"
+        }
+      ]
+    };
+
+    // ==================== INITIALIZATION & STORAGE ====================
+    window.addEventListener("DOMContentLoaded", () => {
+      loadFromLocalStorage();
+      populateCategoryDropdown();
+      populateProjectDropdown();
+      syncStep1InputsFromState();
+      updateCalculations();
+      renderWeightsUI();
+      renderScreeningUI();
+      renderStep4UI();
+      updateLanguageStrings();
+      goToStep(appState.currentStep || 1, false);
+    });
+
+    function saveToLocalStorage() {
+      try {
+        localStorage.setItem("smc_archcraft_state_v4", JSON.stringify(appState));
+      } catch (e) {
+        console.warn("LocalStorage unavailable", e);
+      }
+    }
+
+    function loadFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem("smc_archcraft_state_v4");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.sites && parsed.sites.length === 3) {
+            appState = { ...appState, ...parsed };
+          }
+        }
+      } catch (e) {
+        console.warn("Failed to restore state", e);
+      }
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      const text = document.getElementById("toastMsg");
+      text.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add("hidden");
+      }, 3400);
+    }
+
+    // ==================== PRE-APP OVERVIEW & NAVIGATION ====================
+    function enterApp(loadDemo = false, targetStep = 1) {
+      if (loadDemo) {
+        loadDemoCase(false);
+      }
+      document.getElementById("preAppOverlay").classList.add("hidden");
+      goToStep(targetStep);
+      showToast(appState.lang === "th"
+        ? (loadDemo ? "เปิดโหมดสาธิตกรณีศึกษาเปรียบเทียบ 3 แปลงเรียบร้อยแล้ว" : "เข้าสู่พื้นที่ทำงาน SiteMatch Craft : SMC")
+        : (loadDemo ? "Live demonstration loaded with 3-plot case study." : "Entered SiteMatch Craft : SMC workspace."));
+    }
+
+    function showPreAppOverlay() {
+      document.getElementById("preAppOverlay").classList.remove("hidden");
+    }
+
+    function goToStep(stepNum, persist = true) {
+      if (stepNum === 3) {
+        const totalW = appState.weights.reduce((a, b) => a + b, 0);
+        if (totalW !== 100) {
+          showToast(appState.lang === "th"
+            ? "กรุณาปรับผลรวมค่าน้ำหนักในขั้นตอนที่ 02 ให้เท่ากับ 100% ก่อนเข้าสู่ขั้นตอนที่ 03"
+            : "Please ensure criteria weights total exactly 100% in Step 02 first.");
+          stepNum = 2;
+        }
+      }
+
+      appState.currentStep = stepNum;
+      [1, 2, 3, 4].forEach(n => {
+        const sec = document.getElementById(`step${n}Section`);
+        const tab = document.getElementById(`stepTab${n}`);
+        const badge = tab.querySelector(".step-badge");
+
+        if (n === stepNum) {
+          sec.classList.remove("hidden");
+          tab.className = "step-tab flex items-center gap-2 px-2.5 py-1 rounded-lg border-2 border-emerald-600 bg-emerald-50/70 text-left transition cursor-pointer";
+          badge.className = "step-badge w-5 h-5 rounded font-num text-[11px] font-bold flex items-center justify-center shrink-0 bg-emerald-600 text-white";
+        } else {
+          sec.classList.add("hidden");
+          tab.className = "step-tab flex items-center gap-2 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-left transition cursor-pointer";
+          badge.className = "step-badge w-5 h-5 rounded font-num text-[11px] font-bold flex items-center justify-center shrink-0 bg-slate-200 text-slate-700";
+        }
+      });
+
+      if (stepNum === 3) renderScreeningUI();
+      if (stepNum === 4) renderStep4UI();
+      if (persist) saveToLocalStorage();
+    }
+
+    // ==================== LANGUAGE SWITCHING ====================
+    function toggleLanguage() {
+      appState.lang = appState.lang === "th" ? "en" : "th";
+      updateLanguageStrings();
+      populateCategoryDropdown();
+      populateProjectDropdown();
+      updateCalculations();
+      renderWeightsUI();
+      renderScreeningUI();
+      renderStep4UI();
+      saveToLocalStorage();
+    }
+
+    function updateLanguageStrings() {
+      const dict = I18N[appState.lang];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      const devNamesEl = document.getElementById("devNamesContainer");
+      if (devNamesEl) {
+        devNamesEl.innerHTML = appState.lang === "th"
+          ? `อ.ณัชชา โลหะพิริยกุล และ อ.พรชัย โลหะพิริยกุล • สาขาวิชาสถาปัตยกรรม <span class="inline-block">คณะวิศวกรรมศาสตร์และสถาปัตยกรรมศาสตร์</span> มหาวิทยาลัยเทคโนโลยีราชมงคลสุวรรณภูมิ`
+          : `Lecturer Natcha Lohapiriyakul & Lecturer Pornchai Lohapiriyakul • Department of Architecture, <span class="inline-block">Faculty of Engineering and Architecture,</span> Rajamangala University of Technology Suvarnabhumi`;
+      }
+
+      const label = appState.lang === "th" ? "ไทย / EN" : "EN / ไทย";
+      document.getElementById("headerLangBtn").textContent = label;
+      document.getElementById("previewLangBtn").textContent = label;
+    }
+
+    // ==================== STEP 1: 60 PROJECTS & STATUTORY CALCULATIONS ====================
+    function populateCategoryDropdown() {
+      const sel = document.getElementById("projectCategory");
+      sel.innerHTML = ABC_DATABASE.map((cat, idx) =>
+        `<option value="${idx}" ${idx === appState.categoryIndex ? "selected" : ""}>${appState.lang === "th" ? cat.nameTh : cat.nameEn}</option>`
+      ).join("");
+    }
+
+    function populateProjectDropdown() {
+      const cat = ABC_DATABASE[appState.categoryIndex] || ABC_DATABASE[0];
+      const sel = document.getElementById("projectPreset");
+      sel.innerHTML = cat.projects.map((p, idx) =>
+        `<option value="${idx}" ${idx === appState.projectIndex ? "selected" : ""}>${idx + 1}. ${appState.lang === "th" ? p.nameTh : p.nameEn}</option>`
+      ).join("");
+    }
+
+    function onCategoryChange() {
+      appState.categoryIndex = parseInt(document.getElementById("projectCategory").value, 10) || 0;
+      appState.projectIndex = 0;
+      populateProjectDropdown();
+      onPresetChange();
+    }
+
+    function onPresetChange() {
+      appState.projectIndex = parseInt(document.getElementById("projectPreset").value, 10) || 0;
+      const cat = ABC_DATABASE[appState.categoryIndex];
+      const proj = cat.projects[appState.projectIndex];
+
+      appState.projectName = appState.lang === "th" ? proj.nameTh : proj.nameEn;
+      appState.gfa = proj.gfa;
+      appState.height = proj.height;
+      appState.floors = proj.floors;
+      appState.occupancy = proj.occ;
+      appState.far = proj.far;
+      appState.bcr = proj.bcr;
+      appState.weights = [...cat.recWeights];
+
+      syncStep1InputsFromState();
+      updateCalculations();
+      renderWeightsUI();
+      saveToLocalStorage();
+    }
+
+    function syncStep1InputsFromState() {
+      document.getElementById("projectNameInput").value = appState.projectName;
+      document.getElementById("inputGfa").value = appState.gfa;
+      document.getElementById("inputHeight").value = appState.height;
+      document.getElementById("inputFloors").value = appState.floors;
+      document.getElementById("inputOccupancy").value = appState.occupancy;
+      document.getElementById("inputFar").value = appState.far;
+      document.getElementById("inputBcr").value = appState.bcr;
+    }
+
+    function getStatutoryRequirements() {
+      const gfa = Math.max(100, parseFloat(document.getElementById("inputGfa")?.value) || appState.gfa);
+      const height = Math.max(3, parseFloat(document.getElementById("inputHeight")?.value) || appState.height);
+      const floors = Math.max(1, parseInt(document.getElementById("inputFloors")?.value, 10) || appState.floors);
+      const occ = Math.max(1, parseInt(document.getElementById("inputOccupancy")?.value, 10) || appState.occupancy);
+      const far = Math.max(0.2, parseFloat(document.getElementById("inputFar")?.value) || appState.far);
+      const bcr = Math.max(10, Math.min(95, parseFloat(document.getElementById("inputBcr")?.value) || appState.bcr));
+
+      const minAreaFar = gfa / far;
+      const avgFloorPlate = gfa / floors;
+      const minAreaBcr = avgFloorPlate / (bcr / 100);
+      const minSiteArea = Math.ceil(Math.max(minAreaFar, minAreaBcr));
+
+      let minRoad = 6.0;
+      let classTh = "อาคารทั่วไป";
+      let classEn = "Standard Building";
+
+      if (gfa > 30000) {
+        minRoad = 18.0;
+        classTh = "อาคารขนาดใหญ่พิเศษ (> 30,000 ตร.ม.)";
+        classEn = "Extra-Large Building (> 30,000 sq.m.)";
+      } else if (gfa >= 10000 || height >= 23.0) {
+        minRoad = 10.0;
+        classTh = height >= 23.0 && gfa >= 10000
+          ? "อาคารสูงและอาคารขนาดใหญ่พิเศษ"
+          : (height >= 23.0 ? "อาคารสูง (สูง ≥ 23.00 ม.)" : "อาคารขนาดใหญ่พิเศษ (≥ 10,000 ตร.ม.)");
+        classEn = height >= 23.0 ? "High-Rise / Extra-Large Building" : "Extra-Large Building (≥ 10,000 sq.m.)";
+      } else if (gfa > 2000 || (height > 15.0 && gfa > 1000)) {
+        minRoad = 6.0;
+        classTh = "อาคารขนาดใหญ่ (> 2,000 ตร.ม.)";
+        classEn = "Large Building (> 2,000 sq.m.)";
+      }
+
+      const catId = ABC_DATABASE[appState.categoryIndex]?.id;
+      let eiaRequired = false;
+      let eiaMsgTh = "ไม่เข้าข่ายต้องจัดทำรายงานการประเมินผลกระทบสิ่งแวดล้อม (EIA) เบื้องต้น";
+      let eiaMsgEn = "Does not trigger standard EIA threshold based on preliminary metrics.";
+
+      if (height >= 23.0 || gfa >= 10000) {
+        eiaRequired = true;
+        eiaMsgTh = "เข้าข่ายต้องตรวจสอบเกณฑ์จัดทำรายงานการประเมินผลกระทบสิ่งแวดล้อม (อาคารสูง ≥ 23 ม. หรือพื้นที่รวม ≥ 10,000 ตร.ม.)";
+        eiaMsgEn = "Triggers EIA screening (Height ≥ 23m or GFA ≥ 10,000 sq.m. for residential, hotel, hospital, or commercial uses).";
+      } else if (catId === "cat4" && gfa >= 4000) {
+        eiaRequired = true;
+        eiaMsgTh = "โครงการสาธารณสุขขนาดกลาง-ใหญ่: โปรดตรวจสอบจำนวนเตียงผู้ป่วยใน (≥ 30 เตียงในพื้นที่คุ้มครอง หรือ ≥ 60 เตียงทั่วไป)";
+        eiaMsgEn = "Healthcare project: Verify inpatient bed count (≥ 30 beds in protected zones or ≥ 60 beds generally requires EIA).";
+      }
+
+      return { gfa, height, floors, occ, far, bcr, minSiteArea, minRoad, classTh, classEn, eiaRequired, eiaMsgTh, eiaMsgEn };
+    }
+
+    function updateCalculations() {
+      appState.projectName = document.getElementById("projectNameInput").value;
+      const req = getStatutoryRequirements();
+      appState.gfa = req.gfa;
+      appState.height = req.height;
+      appState.floors = req.floors;
+      appState.occupancy = req.occ;
+      appState.far = req.far;
+      appState.bcr = req.bcr;
+
+      document.getElementById("outMinSiteArea").textContent = `${req.minSiteArea.toLocaleString()} ${appState.lang === "th" ? "ตร.ม." : "sq.m."}`;
+      document.getElementById("outMinSiteRai").textContent = formatSqmToThaiLandUnit(req.minSiteArea, appState.lang);
+      document.getElementById("outMinRoad").textContent = `${req.minRoad.toFixed(2)} ${appState.lang === "th" ? "ม." : "m"}`;
+      document.getElementById("outBldgClass").textContent = appState.lang === "th" ? req.classTh : req.classEn;
+
+      const cat = ABC_DATABASE[appState.categoryIndex];
+      document.getElementById("outAllowedZoningText").textContent = appState.lang === "th" ? cat.allowedTextTh : cat.allowedTextEn;
+
+      const eiaBox = document.getElementById("eiaAlertBox");
+      if (req.eiaRequired) {
+        eiaBox.className = "p-2 rounded-xl border border-amber-500/40 bg-amber-500/15 text-amber-200 text-[11px] leading-snug";
+        eiaBox.textContent = "⚠ " + (appState.lang === "th" ? req.eiaMsgTh : req.eiaMsgEn);
+      } else {
+        eiaBox.className = "p-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-200 text-[11px] leading-snug";
+        eiaBox.textContent = "✓ " + (appState.lang === "th" ? req.eiaMsgTh : req.eiaMsgEn);
+      }
+
+      document.getElementById("s3ReqArea").textContent = req.minSiteArea.toLocaleString();
+      document.getElementById("s3ReqRoad").textContent = req.minRoad.toFixed(2);
+      saveToLocalStorage();
+    }
+
+    function formatSqmToThaiLandUnit(sqm, lang = "th") {
+      const totalWah = sqm / 4;
+      const rai = Math.floor(totalWah / 400);
+      const remWahAfterRai = totalWah % 400;
+      const ngan = Math.floor(remWahAfterRai / 100);
+      const wah = (remWahAfterRai % 100).toFixed(1);
+      return lang === "th"
+        ? `${rai} ไร่ ${ngan} งาน ${wah} ตร.วา`
+        : `${rai} Rai ${ngan} Ngan ${wah} Sq.Wah`;
+    }
+
+    // ==================== STEP 2: BLIND WEIGHTING & TEXTBOOK REFERENCES ====================
+    function renderWeightsUI() {
+      const container = document.getElementById("weightsContainer");
+      container.innerHTML = CRITERIA_META.map((c, idx) => {
+        const w = appState.weights[idx];
+        return `
+          <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between gap-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-heading text-xs font-bold text-slate-900">${appState.lang === "th" ? c.titleTh : c.titleEn}</div>
+                <div class="text-[11px] text-slate-500 leading-snug mt-0.5">${appState.lang === "th" ? c.descTh : c.descEn}</div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="adjustWeight(${idx}, -5)" class="w-6 h-6 rounded bg-white border border-slate-300 hover:bg-slate-100 font-num font-bold text-xs text-slate-700 cursor-pointer">-</button>
+                <span class="w-11 text-center font-num font-bold text-sm text-emerald-700 bg-white border border-slate-200 rounded py-0.5">${w}%</span>
+                <button onclick="adjustWeight(${idx}, 5)" class="w-6 h-6 rounded bg-white border border-slate-300 hover:bg-slate-100 font-num font-bold text-xs text-slate-700 cursor-pointer">+</button>
+              </div>
+            </div>
+            <input type="range" min="0" max="60" step="5" value="${w}" oninput="setWeightDirect(${idx}, this.value)" class="w-full" />
+          </div>
+        `;
+      }).join("");
+
+      updateWeightStatus();
+    }
+
+    function adjustWeight(idx, delta) {
+      const next = Math.max(0, Math.min(70, appState.weights[idx] + delta));
+      appState.weights[idx] = next;
+      renderWeightsUI();
+      saveToLocalStorage();
+    }
+
+    function setWeightDirect(idx, val) {
+      appState.weights[idx] = parseInt(val, 10) || 0;
+      renderWeightsUI();
+      saveToLocalStorage();
+    }
+
+    function applyRecommendedWeights() {
+      const cat = ABC_DATABASE[appState.categoryIndex];
+      appState.weights = [...cat.recWeights];
+      renderWeightsUI();
+      saveToLocalStorage();
+      showToast(appState.lang === "th" ? "ปรับใช้ค่าน้ำหนักแนะนำตามประเภทโครงการแล้ว" : "Applied recommended project weights.");
+    }
+
+    function updateWeightStatus() {
+      const total = appState.weights.reduce((a, b) => a + b, 0);
+      const badge = document.getElementById("weightTotalBadge");
+      const nextBtn = document.getElementById("btnToStep3");
+
+      if (total === 100) {
+        badge.className = "px-3.5 py-1.5 rounded-xl font-num font-bold text-sm border border-emerald-300 bg-emerald-50 text-emerald-800";
+        badge.textContent = appState.lang === "th" ? "ผลรวม 100% ✓" : "Total 100% ✓";
+        nextBtn.disabled = false;
+        nextBtn.classList.remove("opacity-50", "cursor-not-allowed");
+      } else {
+        badge.className = "px-3.5 py-1.5 rounded-xl font-num font-bold text-sm border border-rose-300 bg-rose-50 text-rose-700";
+        badge.textContent = appState.lang === "th" ? `ผลรวม ${total}% (ต้องเท่ากับ 100%)` : `Total ${total}% (Must be 100%)`;
+        nextBtn.disabled = true;
+        nextBtn.classList.add("opacity-50", "cursor-not-allowed");
+      }
+
+      const cat = ABC_DATABASE[appState.categoryIndex];
+      document.getElementById("projectAcademicAdvice").textContent = appState.lang === "th" ? cat.adviceTh : cat.adviceEn;
+      document.getElementById("projectTextbookCitation").textContent = cat.citation;
+
+      const sanityBox = document.getElementById("weightSanityBox");
+      let warnTh = "";
+      let warnEn = "";
+      if (cat.id === "cat4" && appState.weights[1] < 25) {
+        warnTh = "คำเตือนเชิงวิชาการ: โครงการสาธารณสุขควรให้น้ำหนักหมวดที่ 2 (การเข้าถึงฉุกเฉินและโครงข่ายคมนาคม) อย่างน้อย 25% เพื่อความปลอดภัยของผู้ป่วย";
+        warnEn = "Academic Sanity Check: Healthcare facilities should allocate at least 25% weight to Criterion 2 (Emergency Accessibility).";
+      } else if (cat.id === "cat6" && appState.weights[0] < 25) {
+        warnTh = "คำเตือนเชิงวิชาการ: โครงการขนส่งและอุตสาหกรรมเบาควรให้น้ำหนักหมวดที่ 1 (กฎหมายผังเมืองรวม) อย่างน้อย 25% เนื่องจากข้อจำกัดสีผังเมืองเข้มงวด";
+        warnEn = "Academic Sanity Check: Transport & Light Industry projects should assign at least 25% weight to Criterion 1 (Statutory Zoning Law).";
+      } else if (cat.id === "cat1" && appState.weights[3] < 20) {
+        warnTh = "คำเตือนเชิงวิชาการ: โครงการพักอาศัยควรให้น้ำหนักหมวดที่ 4 (สภาพแวดล้อมและภูมิอากาศ) อย่างน้อย 20% เพื่อสุขภาวะในการอยู่อาศัย";
+        warnEn = "Academic Sanity Check: Residential projects should assign at least 20% weight to Criterion 4 (Physical Environment & Microclimate).";
+      } else if ((cat.id === "cat2" || cat.id === "cat4") && appState.weights[1] > 40) {
+        warnTh = "ข้อสังเกตเชิงเศรษฐศาสตร์: การให้น้ำหนักติดสถานีรถไฟฟ้าสูงเกิน 40% อาจทำให้มองข้ามแปลงที่ดินที่มีสภาพแวดล้อมสงบและราคาประเมินคุ้มค่ากว่า";
+        warnEn = "Economic Note: Over-weighting transit adjacency (>40%) may overlook quieter, more cost-effective institutional plots.";
+      }
+
+      if (warnTh) {
+        sanityBox.className = "p-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs leading-relaxed";
+        sanityBox.textContent = "⚠ " + (appState.lang === "th" ? warnTh : warnEn);
+      } else {
+        sanityBox.className = "p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/80 text-emerald-900 text-xs leading-relaxed";
+        sanityBox.textContent = appState.lang === "th"
+          ? "✓ สัดส่วนค่าน้ำหนักสอดคล้องกับธรรมชาติของประเภทโครงการและหลักวิชาการวางผังบริเวณ"
+          : "✓ Weight distribution aligns logically with building typology and site planning principles.";
+      }
+    }
+
+    // ==================== STEP 3: ULTRA-COMPACT 3-PLOT SCREENING GATE & 3-LAYER THAI LAW ====================
+    function evaluateSiteScreening(site) {
+      const req = getStatutoryRequirements();
+      const cat = ABC_DATABASE[appState.categoryIndex];
+      const flawsTh = [];
+      const flawsEn = [];
+
+      // Layer 1: Building Control Act (Site Area & Right-of-Way Width)
+      if (site.area < req.minSiteArea) {
+        flawsTh.push(`ขนาดที่ดิน (${site.area.toLocaleString()} ตร.ม.) น้อยกว่าเกณฑ์ขั้นต่ำ (${req.minSiteArea.toLocaleString()} ตร.ม.)`);
+        flawsEn.push(`Site area (${site.area.toLocaleString()} sq.m.) is below minimum requirement (${req.minSiteArea.toLocaleString()} sq.m.).`);
+      }
+
+      if (site.roadWidth < req.minRoad) {
+        flawsTh.push(`ความกว้างเขตทาง (${site.roadWidth.toFixed(2)} ม.) ต่ำกว่าเกณฑ์ พ.ร.บ. ควบคุมอาคาร (${req.minRoad.toFixed(2)} ม.)`);
+        flawsEn.push(`Road width (${site.roadWidth.toFixed(2)} m) is below Building Control Act minimum (${req.minRoad.toFixed(2)} m).`);
+      }
+
+      // Layer 2: Comprehensive Plan Zoning Matrix
+      if (!cat.allowedZones.includes(site.zoning)) {
+        const zObj = ZONING_OPTIONS.find(z => z.code === site.zoning);
+        flawsTh.push(`สีผังเมืองรวม (${zObj ? zObj.labelTh.split(":")[0] : site.zoning}) ไม่อนุญาตให้ก่อสร้างอาคารประเภทนี้`);
+        flawsEn.push(`Comprehensive zoning (${zObj ? zObj.labelEn.split(":")[0] : site.zoning}) prohibits this building typology.`);
+      }
+
+      // Layer 3: Waterway / Conservation Setback Check (Ministerial Reg. No. 55)
+      if (site.waterwaySetbackOk === false) {
+        flawsTh.push(`ระยะร่นจากแนวเขตแหล่งน้ำสาธารณะ/พื้นที่อนุรักษ์ยังไม่ผ่านเกณฑ์กฎกระทรวงฉบับที่ 55`);
+        flawsEn.push(`Waterway / conservation setback fails Ministerial Regulation No. 55.`);
+      }
+
+      const passed = flawsTh.length === 0;
+      const wah = site.area / 4;
+      const totalLandCost = wah * (site.appraisalPerWah || 0);
+      const costPerGfa = req.gfa > 0 ? totalLandCost / req.gfa : 0;
+
+      return { passed, flawsTh, flawsEn, totalLandCost, costPerGfa };
+    }
+
+    function renderScreeningUI() {
+      const th = appState.lang === "th";
+      const themes = [
+        { border: "border-emerald-500", bg: "bg-emerald-50/30", badge: "bg-emerald-600 text-white", btn: "bg-emerald-600 hover:bg-emerald-700 text-white", codeTh: "แปลง ก", codeEn: "SITE A" },
+        { border: "border-blue-500", bg: "bg-blue-50/30", badge: "bg-blue-600 text-white", btn: "bg-blue-600 hover:bg-blue-700 text-white", codeTh: "แปลง ข", codeEn: "SITE B" },
+        { border: "border-amber-500", bg: "bg-amber-50/30", badge: "bg-amber-500 text-slate-950", btn: "bg-amber-500 hover:bg-amber-600 text-slate-950", codeTh: "แปลง ค", codeEn: "SITE C" }
+      ];
+
+      let passCount = 0;
+      const grid = document.getElementById("sitesScreeningGrid");
+
+      grid.innerHTML = appState.sites.map((site, idx) => {
+        const res = evaluateSiteScreening(site);
+        if (res.passed) passCount++;
+        const t = themes[idx];
+        const cardBorder = res.passed ? t.border : "border-rose-600";
+        const cardBg = res.passed ? t.bg : "bg-rose-50/40";
+
+        return `
+          <div class="rounded-2xl border-2 ${cardBorder} ${cardBg} p-2.5 sm:p-3 shadow-sm flex flex-col justify-between space-y-2">
+            <!-- Top Row: Plot Badge + Status -->
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="px-2 py-0.5 rounded-md font-heading font-bold text-xs ${t.badge}">
+                ${th ? t.codeTh : t.codeEn}
+              </span>
+              ${res.passed
+                ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold text-[11px]">✓ ${th ? "ผ่านเกณฑ์ข้อกำหนด" : "PASSED GATE"}</span>`
+                : `<span class="px-2 py-0.5 rounded-md bg-rose-600 text-white font-bold text-[11px]">✕ ${th ? "เกณฑ์วิกฤตไม่ผ่าน" : "DISQUALIFIED"}</span>`
+              }
+            </div>
+
+            <!-- Compact Name + Location + Real Map Pin Button -->
+            <div class="space-y-1">
+              <input type="text" value="${th ? site.nameTh : site.nameEn}" oninput="updateSiteField(${idx}, '${th ? "nameTh" : "nameEn"}', this.value)"
+                class="w-full px-2 py-1 rounded-lg bg-white border border-slate-300 font-heading font-bold text-xs text-slate-900 focus:border-emerald-600 focus:outline-none" />
+              <div class="flex items-center gap-1">
+                <input type="text" value="${site.location}" oninput="updateSiteField(${idx}, 'location', this.value)"
+                  class="flex-1 px-2 py-1 rounded-lg bg-white border border-slate-300 text-[11px] text-slate-700 focus:border-emerald-600 focus:outline-none" />
+                <button onclick="openMapModal(${idx})" class="px-2 py-1 rounded-lg ${t.btn} font-bold text-[11px] shrink-0 flex items-center gap-1 shadow-sm cursor-pointer">
+                  <span>📍</span><span>${th ? "ปักหมุดจริง" : "Pin Map"}</span>
+                </button>
+              </div>
+              <div class="flex items-center justify-between text-[10px] text-slate-500 px-0.5">
+                <span class="font-num">${th ? "พิกัด:" : "Coord:"} ${site.lat.toFixed(4)}, ${site.lng.toFixed(4)}</span>
+                <button onclick="copyCoordString('${site.lat.toFixed(6)}, ${site.lng.toFixed(6)}')" class="text-emerald-700 hover:underline font-semibold cursor-pointer">
+                  ${th ? "คัดลอกพิกัดแปลงนี้" : "Copy Coord"}
+                </button>
+              </div>
+            </div>
+
+            <!-- Compact 3-Column Metrics + Comprehensive Zoning Color -->
+            <div class="bg-white p-2 rounded-xl border border-slate-200 space-y-1.5">
+              <div class="grid grid-cols-3 gap-1.5">
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500">${th ? "ขนาดที่ดิน (ตร.ม.)" : "Area (sq.m.)"}</label>
+                  <input type="number" value="${site.area}" oninput="updateSiteNumeric(${idx}, 'area', this.value)"
+                    class="w-full font-num font-bold text-xs text-slate-900 border-b border-slate-300 focus:outline-none py-0.5" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500">${th ? "เขตทาง (ม.)" : "Road (m)"}</label>
+                  <input type="number" step="0.5" value="${site.roadWidth}" oninput="updateSiteNumeric(${idx}, 'roadWidth', this.value)"
+                    class="w-full font-num font-bold text-xs text-slate-900 border-b border-slate-300 focus:outline-none py-0.5" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500">${th ? "ประเมิน (บ./ตร.วา)" : "Appraisal/Wah"}</label>
+                  <input type="number" step="1000" value="${site.appraisalPerWah}" oninput="updateSiteNumeric(${idx}, 'appraisalPerWah', this.value)"
+                    class="w-full font-num font-bold text-xs text-emerald-700 border-b border-slate-300 focus:outline-none py-0.5" />
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between text-[10px] text-slate-500 pt-0.5 border-t border-slate-100">
+                <span>${formatSqmToThaiLandUnit(site.area, appState.lang)}</span>
+                <span class="font-num font-semibold text-slate-700">${th ? "มูลค่ารวม:" : "Total:"} ${(res.totalLandCost / 1000000).toFixed(2)} ${th ? "ล้านบาท" : "M THB"}</span>
+              </div>
+
+              <div>
+                <select onchange="updateSiteField(${idx}, 'zoning', this.value)" class="w-full px-2 py-1 rounded-lg bg-slate-50 border border-slate-300 text-[11px] font-semibold text-slate-800">
+                  ${ZONING_OPTIONS.map(z => `<option value="${z.code}" ${site.zoning === z.code ? "selected" : ""}>${th ? z.labelTh : z.labelEn}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+
+            <!-- Collapsible Drawer 1: Physical Context, Flood, Utilities, Site History & Waterway Setback -->
+            <details class="bg-white rounded-xl border border-slate-200 px-2.5 py-1.5 text-[11px]">
+              <summary class="font-bold text-slate-700 cursor-pointer select-none flex items-center justify-between">
+                <span>${th ? "บริบทกายภาพ: น้ำท่วม • สาธารณูปโภค • อดีตพื้นที่ • ระยะร่น" : "Physical Context: Flood • Utilities • History • Setback"}</span>
+                <span class="text-[10px] text-emerald-700">▾</span>
+              </summary>
+              <div class="grid grid-cols-2 gap-1.5 mt-2 pt-2 border-t border-slate-100">
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500">${th ? "สถิติน้ำท่วมในอดีต" : "Flood History"}</label>
+                  <select onchange="updateSiteField(${idx}, 'floodHistory', this.value)" class="w-full px-1.5 py-1 rounded bg-white border border-slate-300 text-[11px]">
+                    <option value="none" ${site.floodHistory === "none" ? "selected" : ""}>${th ? "ปลอดน้ำท่วม" : "No Flood Record"}</option>
+                    <option value="seasonal" ${site.floodHistory === "seasonal" ? "selected" : ""}>${th ? "น้ำท่วมขังตามฤดูกาล" : "Seasonal Ponding"}</option>
+                    <option value="high" ${site.floodHistory === "high" ? "selected" : ""}>${th ? "พื้นที่ลุ่มน้ำท่วมซ้ำซาก" : "Severe Flood Zone"}</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500">${th ? "ระบบสาธารณูปโภค" : "Utility Capacity"}</label>
+                  <select onchange="updateSiteField(${idx}, 'utilityReady', this.value)" class="w-full px-1.5 py-1 rounded bg-white border border-slate-300 text-[11px]">
+                    <option value="ready" ${site.utilityReady === "ready" ? "selected" : ""}>${th ? "พร้อมเชื่อมต่อเต็มระบบ" : "Full Capacity Ready"}</option>
+                    <option value="partial" ${site.utilityReady === "partial" ? "selected" : ""}>${th ? "ต้องขยายเขตไฟฟ้า/ประปา" : "Requires Expansion"}</option>
+                  </select>
+                </div>
+                <div class="col-span-2 flex items-center gap-1.5 pt-0.5">
+                  <input type="checkbox" id="setbackChk${idx}" ${site.waterwaySetbackOk ? "checked" : ""} onchange="updateSiteBool(${idx}, 'waterwaySetbackOk', this.checked)" class="rounded text-emerald-600" />
+                  <label for="setbackChk${idx}" class="text-[11px] text-slate-700 cursor-pointer">
+                    ${th ? "ผ่านเกณฑ์ระยะร่นแหล่งน้ำสาธารณะ / พื้นที่อนุรักษ์ (กฎกระทรวง 55)" : "Passes Waterway / Conservation Setback (Min. Reg. 55)"}
+                  </label>
+                </div>
+                <div class="col-span-2">
+                  <label class="block text-[10px] font-bold text-slate-500">${th ? "ประวัติการใช้ที่ดินเดิมและความทรงจำของพื้นที่" : "Past Land Use & Site Memory"}</label>
+                  <input type="text" value="${site.pastUse}" oninput="updateSiteField(${idx}, 'pastUse', this.value)"
+                    class="w-full px-2 py-1 rounded bg-white border border-slate-300 text-[11px] text-slate-700" />
+                </div>
+              </div>
+            </details>
+
+            <!-- Collapsible Drawer 2: 4-Pillar Multi-Scale Feasibility Evidence -->
+            <details class="bg-white rounded-xl border border-slate-200 px-2.5 py-1.5 text-[11px]">
+              <summary class="font-bold text-slate-700 cursor-pointer select-none flex items-center justify-between">
+                <span>${th ? "หลักฐานความเป็นไปได้ 4 ด้าน (เศรษฐกิจ•สังคม•สิ่งแวดล้อม•วัฒนธรรม)" : "4-Pillar Feasibility (Econ • Soc • Env • Cult)"}</span>
+                <span class="text-[10px] text-emerald-700">▾</span>
+              </summary>
+              <div class="space-y-1.5 mt-2 pt-2 border-t border-slate-100">
+                <input type="text" placeholder="${th ? "ด้านเศรษฐกิจ..." : "Economic..."}" value="${site.feasibilityEcon}" oninput="updateSiteField(${idx}, 'feasibilityEcon', this.value)" class="w-full px-2 py-1 rounded border border-slate-200 text-[11px]" />
+                <input type="text" placeholder="${th ? "ด้านสังคมและกลุ่มเป้าหมาย..." : "Social..."}" value="${site.feasibilitySoc}" oninput="updateSiteField(${idx}, 'feasibilitySoc', this.value)" class="w-full px-2 py-1 rounded border border-slate-200 text-[11px]" />
+                <input type="text" placeholder="${th ? "ด้านสิ่งแวดล้อมและระบบนิเวศ..." : "Environmental..."}" value="${site.feasibilityEnv}" oninput="updateSiteField(${idx}, 'feasibilityEnv', this.value)" class="w-full px-2 py-1 rounded border border-slate-200 text-[11px]" />
+                <input type="text" placeholder="${th ? "ด้านวัฒนธรรมและอัตลักษณ์ย่าน..." : "Cultural..."}" value="${site.feasibilityCult}" oninput="updateSiteField(${idx}, 'feasibilityCult', this.value)" class="w-full px-2 py-1 rounded border border-slate-200 text-[11px]" />
+              </div>
+            </details>
+
+            <!-- Statutory Gate Result Box -->
+            <div class="p-2 rounded-xl text-[11px] leading-snug ${res.passed ? "bg-emerald-50 border border-emerald-200 text-emerald-900" : "bg-rose-100 border border-rose-300 text-rose-900"}">
+              ${res.passed
+                ? `<strong>✓ ${th ? "ผ่านเกณฑ์ข้อกำหนด:" : "Statutory Gate Passed:"}</strong> ${th ? "พร้อมเข้าสู่ตารางประเมินคะแนนในขั้นตอนที่ 04" : "Eligible for weighted scoring in Step 04."}`
+                : `<strong>✕ ${th ? "สาเหตุที่ไม่ผ่านเกณฑ์บังคับ:" : "Disqualifying Criteria:"}</strong><ul class="list-disc pl-4 mt-0.5">${(th ? res.flawsTh : res.flawsEn).map(f => `<li>${f}</li>`).join("")}</ul>`
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("screeningSummaryText").textContent = th
+        ? `สรุปผลการคัดกรอง: ผ่านเกณฑ์ข้อกำหนด ${passCount} จาก 3 แปลง`
+        : `Screening Summary: ${passCount} of 3 plots passed statutory gate`;
+    }
+
+    function updateSiteField(idx, field, val) {
+      appState.sites[idx][field] = val;
+      if (field === "zoning") renderScreeningUI();
+      saveToLocalStorage();
+    }
+
+    function updateSiteBool(idx, field, val) {
+      appState.sites[idx][field] = val;
+      renderScreeningUI();
+      saveToLocalStorage();
+    }
+
+    function updateSiteNumeric(idx, field, val) {
+      appState.sites[idx][field] = parseFloat(val) || 0;
+      renderScreeningUI();
+      saveToLocalStorage();
+    }
+
+    function copyActiveSiteCoord(siteIdx, portalName) {
+      const s = appState.sites[siteIdx] || appState.sites[0];
+      const str = `${s.lat.toFixed(6)}, ${s.lng.toFixed(6)}`;
+      copyCoordString(str, portalName);
+    }
+
+    function copyCoordString(str, portalName = "") {
+      const ta = document.createElement("textarea");
+      ta.value = str;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      if (portalName) {
+        showToast(appState.lang === "th"
+          ? `คัดลอกพิกัด ${str} แล้ว — กำลังเปิด ${portalName}`
+          : `Copied ${str} — Opening ${portalName}`);
+      } else {
+        showToast(appState.lang === "th" ? `คัดลอกพิกัด ${str} เรียบร้อยแล้ว` : `Copied coordinates ${str}`);
+      }
+    }
+
+    // ==================== INTERACTIVE LEAFLET MAP MODAL ====================
+    let mapInstance = null;
+    let mapSatelliteLayer = null;
+    let mapStreetLayer = null;
+    let isSatellite = true;
+    let activeMapSiteIdx = 0;
+    let mapVertices = [];
+    let mapMarkers = [];
+    let mapPolygon = null;
+
+    function openMapModal(siteIdx) {
+      activeMapSiteIdx = siteIdx;
+      const site = appState.sites[siteIdx];
+      const th = appState.lang === "th";
+      document.getElementById("mapModalTitle").textContent = th
+        ? `ปักหมุดและวัดขนาดพื้นที่จริง — ${site.nameTh}`
+        : `Real Map Pinning & Area Measurement — ${site.nameEn}`;
+
+      document.getElementById("mapModal").classList.remove("hidden");
+
+      setTimeout(() => {
+        if (!mapInstance) {
+          mapInstance = L.map("leafletMapContainer").setView([site.lat, site.lng], 17);
+          mapStreetLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 20,
+            attribution: "© OpenStreetMap"
+          });
+          mapSatelliteLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+            maxZoom: 20,
+            attribution: "© Esri World Imagery"
+          });
+          mapSatelliteLayer.addTo(mapInstance);
+
+          mapInstance.on("click", e => {
+            addMapVertex(e.latlng.lat, e.latlng.lng);
+          });
+        } else {
+          mapInstance.invalidateSize();
+          mapInstance.setView([site.lat, site.lng], 17);
+        }
+
+        clearMapVertices();
+        addMapVertex(site.lat, site.lng);
+      }, 120);
+    }
+
+    function closeMapModal() {
+      document.getElementById("mapModal").classList.add("hidden");
+    }
+
+    function toggleMapLayer() {
+      if (!mapInstance) return;
+      if (isSatellite) {
+        mapInstance.removeLayer(mapSatelliteLayer);
+        mapStreetLayer.addTo(mapInstance);
+      } else {
+        mapInstance.removeLayer(mapStreetLayer);
+        mapSatelliteLayer.addTo(mapInstance);
+      }
+      isSatellite = !isSatellite;
+    }
+
+    function jumpToInputCoord() {
+      const raw = document.getElementById("mapCoordSearch").value.trim();
+      const parts = raw.split(",").map(s => parseFloat(s.trim()));
+      if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+        mapInstance.setView([parts[0], parts[1]], 18);
+        clearMapVertices();
+        addMapVertex(parts[0], parts[1]);
+      } else {
+        showToast(appState.lang === "th" ? "รูปแบบพิกัดไม่ถูกต้อง (ตัวอย่าง: 13.8612, 100.5134)" : "Invalid coordinate format.");
+      }
+    }
+
+    function addMapVertex(lat, lng) {
+      mapVertices.push([lat, lng]);
+      const marker = L.circleMarker([lat, lng], {
+        radius: 6,
+        color: "#FFFFFF",
+        weight: 2,
+        fillColor: "#059669",
+        fillOpacity: 1
+      }).addTo(mapInstance);
+      mapMarkers.push(marker);
+      redrawMapPolygon();
+    }
+
+    function undoLastVertex() {
+      if (mapVertices.length === 0) return;
+      mapVertices.pop();
+      const m = mapMarkers.pop();
+      if (m) mapInstance.removeLayer(m);
+      redrawMapPolygon();
+    }
+
+    function clearMapVertices() {
+      mapVertices = [];
+      mapMarkers.forEach(m => mapInstance.removeLayer(m));
+      mapMarkers = [];
+      if (mapPolygon) {
+        mapInstance.removeLayer(mapPolygon);
+        mapPolygon = null;
+      }
+      updateMapTelemetry();
+    }
+
+    function redrawMapPolygon() {
+      if (mapPolygon) {
+        mapInstance.removeLayer(mapPolygon);
+        mapPolygon = null;
+      }
+      if (mapVertices.length >= 3) {
+        mapPolygon = L.polygon(mapVertices, {
+          color: "#10B981",
+          weight: 2.5,
+          fillColor: "#10B981",
+          fillOpacity: 0.25
+        }).addTo(mapInstance);
+      }
+      updateMapTelemetry();
+    }
+
+    function computeGeodesicAreaSqm(coords) {
+      if (coords.length < 3) return 0;
+      const R = 6378137;
+      let area = 0;
+      for (let i = 0; i < coords.length; i++) {
+        const [lat1, lon1] = coords[i];
+        const [lat2, lon2] = coords[(i + 1) % coords.length];
+        const phi1 = (lat1 * Math.PI) / 180;
+        const phi2 = (lat2 * Math.PI) / 180;
+        const dLambda = ((lon2 - lon1) * Math.PI) / 180;
+        area += dLambda * (2 + Math.sin(phi1) + Math.sin(phi2));
+      }
+      return Math.abs((area * R * R) / 2);
+    }
+
+    function updateMapTelemetry() {
+      const site = appState.sites[activeMapSiteIdx];
+      let cLat = site.lat;
+      let cLng = site.lng;
+      if (mapVertices.length > 0) {
+        cLat = mapVertices.reduce((s, v) => s + v[0], 0) / mapVertices.length;
+        cLng = mapVertices.reduce((s, v) => s + v[1], 0) / mapVertices.length;
+      }
+      const areaSqm = Math.round(computeGeodesicAreaSqm(mapVertices));
+      document.getElementById("mapDisplayCoord").textContent = `${cLat.toFixed(6)}, ${cLng.toFixed(6)}`;
+      document.getElementById("mapDisplayArea").textContent = areaSqm > 0
+        ? `${areaSqm.toLocaleString()} ${appState.lang === "th" ? "ตร.ม." : "sq.m."} (${formatSqmToThaiLandUnit(areaSqm, appState.lang)})`
+        : (appState.lang === "th" ? "0 ตร.ม. (ปัก 3 จุดขึ้นไปเพื่อวัดพื้นที่)" : "0 sq.m. (Place 3+ points for area)");
+    }
+
+    function copyMapCoordAndNotify() {
+      const txt = document.getElementById("mapDisplayCoord").textContent;
+      copyCoordString(txt);
+    }
+
+    function applyMapSelection() {
+      if (mapVertices.length > 0) {
+        const cLat = mapVertices.reduce((s, v) => s + v[0], 0) / mapVertices.length;
+        const cLng = mapVertices.reduce((s, v) => s + v[1], 0) / mapVertices.length;
+        appState.sites[activeMapSiteIdx].lat = parseFloat(cLat.toFixed(6));
+        appState.sites[activeMapSiteIdx].lng = parseFloat(cLng.toFixed(6));
+
+        const areaSqm = Math.round(computeGeodesicAreaSqm(mapVertices));
+        if (areaSqm > 50) {
+          appState.sites[activeMapSiteIdx].area = areaSqm;
+        }
+      }
+      closeMapModal();
+      renderScreeningUI();
+      saveToLocalStorage();
+      showToast(appState.lang === "th" ? "บันทึกพิกัดและขนาดแปลงที่ดินจริงเรียบร้อยแล้ว" : "Applied real coordinates and parcel area.");
+    }
+
+    // ==================== STEP 4: DECISION MATRIX, GRAPHICS & POST-SELECTION SYNTHESIS ====================
+    function calculateSiteScore(site) {
+      const screening = evaluateSiteScreening(site);
+      let totalWeighted = 0;
+      const breakdown = CRITERIA_META.map((c, i) => {
+        const raw = site.scores[i] || 1;
+        const w = appState.weights[i] || 0;
+        const weighted = (raw / 5) * w;
+        totalWeighted += weighted;
+        return { raw, weight: w, weighted };
+      });
+
+      let filledPillars = 0;
+      if (site.feasibilityEcon?.trim()) filledPillars++;
+      if (site.feasibilitySoc?.trim()) filledPillars++;
+      if (site.feasibilityEnv?.trim()) filledPillars++;
+      if (site.feasibilityCult?.trim()) filledPillars++;
+      if (site.rationale?.trim()) filledPillars++;
+      const credibilityPct = Math.round((filledPillars / 5) * 100);
+
+      return {
+        ...screening,
+        totalWeighted: screening.passed ? totalWeighted : 0,
+        rawSumWeighted: totalWeighted,
+        breakdown,
+        credibilityPct
+      };
+    }
+
+    function renderStep4UI() {
+      const th = appState.lang === "th";
+      const results = appState.sites.map((s, idx) => ({ site: s, idx, eval: calculateSiteScore(s) }));
+
+      const passedSorted = [...results].filter(r => r.eval.passed).sort((a, b) => b.eval.totalWeighted - a.eval.totalWeighted);
+      const winnerIdx = passedSorted.length > 0 ? passedSorted[0].idx : -1;
+
+      const palette = [
+        { bg: "bg-emerald-50/70", border: "border-emerald-500", bar: "bg-emerald-600", tag: "bg-emerald-600 text-white", short: th ? "แปลง ก" : "Site A" },
+        { bg: "bg-blue-50/70", border: "border-blue-500", bar: "bg-blue-600", tag: "bg-blue-600 text-white", short: th ? "แปลง ข" : "Site B" },
+        { bg: "bg-amber-50/70", border: "border-amber-500", bar: "bg-amber-500", tag: "bg-amber-500 text-slate-950", short: th ? "แปลง ค" : "Site C" }
+      ];
+
+      // 1. Comparative Scoreboard Cards Banner
+      document.getElementById("scoreboardCardsGrid").innerHTML = results.map(r => {
+        const p = palette[r.idx];
+        const isWinner = r.idx === winnerIdx;
+        const rankPos = passedSorted.findIndex(x => x.idx === r.idx) + 1;
+
+        let statusBadge = "";
+        if (!r.eval.passed) {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-bold">✕ ${th ? "เกณฑ์วิกฤตไม่ผ่าน" : "Disqualified"}</span>`;
+        } else if (isWinner) {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold">★ ${th ? "ลำดับที่ 1 : ที่ตั้งแนะนำ" : "Rank #1 : Recommended"}</span>`;
+        } else {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full bg-slate-800 text-white text-[11px] font-bold">${th ? `ลำดับที่ ${rankPos} : ทางเลือกสำรอง` : `Rank #${rankPos} : Alternative`}</span>`;
+        }
+
+        return `
+          <div class="rounded-2xl border-2 ${r.eval.passed ? (isWinner ? "border-emerald-600 ring-2 ring-emerald-500/20" : p.border) : "border-rose-500"} ${r.eval.passed ? p.bg : "bg-rose-50/50"} p-3 shadow-sm flex flex-col justify-between gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded font-heading font-bold text-xs ${p.tag}">${p.short}</span>
+              ${statusBadge}
+            </div>
+            <div>
+              <div class="font-heading font-bold text-xs sm:text-sm text-slate-900 truncate">${th ? r.site.nameTh : r.site.nameEn}</div>
+              <div class="text-[11px] text-slate-500 truncate">${r.site.location}</div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-baseline justify-between">
+                <span class="text-[11px] font-semibold text-slate-600">${th ? "คะแนนรวมถ่วงน้ำหนัก" : "Weighted Score"}</span>
+                <span class="font-num text-lg sm:text-xl font-bold ${r.eval.passed ? "text-slate-900" : "text-rose-700 line-through"}">
+                  ${r.eval.rawSumWeighted.toFixed(1)} <span class="text-xs font-normal text-slate-500">/ 100</span>
+                </span>
+              </div>
+              <div class="w-full h-2 bg-white rounded-full overflow-hidden border border-slate-200">
+                <div class="h-full ${r.eval.passed ? p.bar : "bg-rose-500"} transition-all" style="width: ${Math.min(100, r.eval.rawSumWeighted)}%"></div>
+              </div>
+            </div>
+            <div class="pt-1 border-t border-slate-200/80 flex items-center justify-between text-[11px] text-slate-600">
+              <span>${th ? "ต้นทุนที่ดิน:" : "Land/GFA:"} <strong class="font-num">${Math.round(r.eval.costPerGfa).toLocaleString()}</strong> ${th ? "บ./ตร.ม." : "THB/sq.m."}</span>
+              <span>${th ? "ความน่าเชื่อถือ:" : "Credibility:"} <strong class="font-num text-emerald-700">${r.eval.credibilityPct}%</strong></span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // 2. Decision Matrix Table with Inline Proportional Bars
+      const table = document.getElementById("decisionMatrixTable");
+      table.innerHTML = `
+        <thead>
+          <tr class="border-b-2 border-slate-200 text-left">
+            <th class="py-1.5 pr-2 font-heading font-bold text-slate-800">${th ? "หมวดเกณฑ์ประเมิน (น้ำหนัก)" : "Criterion (Weight)"}</th>
+            <th class="py-1.5 px-2 text-center font-heading font-bold text-emerald-800 bg-emerald-50/70 rounded-tl-lg w-28">${th ? "แปลง ก" : "Site A"}</th>
+            <th class="py-1.5 px-2 text-center font-heading font-bold text-blue-800 bg-blue-50/70 w-28">${th ? "แปลง ข" : "Site B"}</th>
+            <th class="py-1.5 px-2 text-center font-heading font-bold text-amber-800 bg-amber-50/70 rounded-tr-lg w-28">${th ? "แปลง ค" : "Site C"}</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          ${CRITERIA_META.map((c, cIdx) => {
+            const w = appState.weights[cIdx];
+            return `
+              <tr>
+                <td class="py-2 pr-2">
+                  <div class="font-semibold text-slate-800 leading-snug">${th ? c.titleTh : c.titleEn}</div>
+                  <span class="inline-block mt-0.5 px-1.5 rounded bg-slate-100 font-num text-[10px] font-bold text-slate-600">${th ? "น้ำหนัก" : "Weight"} ${w}%</span>
+                </td>
+                ${[0, 1, 2].map(sIdx => {
+                  const score = appState.sites[sIdx].scores[cIdx];
+                  const weighted = ((score / 5) * w).toFixed(1);
+                  const pct = (score / 5) * 100;
+                  const barColors = ["bg-emerald-600", "bg-blue-600", "bg-amber-500"];
+                  const bgColors = ["bg-emerald-50/30", "bg-blue-50/30", "bg-amber-50/30"];
+                  return `
+                    <td class="py-2 px-2 ${bgColors[sIdx]}">
+                      <div class="flex items-center justify-between gap-1 mb-1">
+                        <select onchange="updateSiteScore(${sIdx}, ${cIdx}, this.value)" class="px-1.5 py-0.5 rounded bg-white border border-slate-300 font-num font-bold text-xs text-slate-900">
+                          ${[1, 2, 3, 4, 5].map(v => `<option value="${v}" ${score === v ? "selected" : ""}>${v}</option>`).join("")}
+                        </select>
+                        <span class="font-num font-bold text-xs text-slate-700">${weighted}</span>
+                      </div>
+                      <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div class="h-full ${barColors[sIdx]}" style="width: ${pct}%"></div>
+                      </div>
+                    </td>
+                  `;
+                }).join("")}
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      `;
+
+      // 3. Mandatory Rationale Inputs
+      document.getElementById("rationaleInputsGrid").innerHTML = appState.sites.map((s, idx) => {
+        const p = palette[idx];
+        return `
+          <div class="p-2 rounded-xl border border-slate-200 bg-slate-50/70">
+            <label class="block text-[11px] font-bold text-slate-800 mb-1">${p.short} — ${th ? "หลักฐานเชิงประจักษ์" : "Physical Evidence"}</label>
+            <textarea rows="2" oninput="updateSiteField(${idx}, 'rationale', this.value)"
+              class="w-full px-2 py-1 rounded-lg bg-white border border-slate-300 text-[11px] text-slate-700 focus:border-emerald-600 focus:outline-none">${s.rationale}</textarea>
+          </div>
+        `;
+      }).join("");
+
+      // 4. Grouped Horizontal Bar Chart
+      document.getElementById("groupedBarChartContainer").innerHTML = CRITERIA_META.map((c, cIdx) => {
+        const maxW = Math.max(1, appState.weights[cIdx]);
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <span class="font-semibold text-slate-700 truncate pr-2">${th ? c.titleTh : c.titleEn}</span>
+              <span class="font-num text-slate-400 shrink-0">${th ? "เต็ม" : "Max"} ${maxW}</span>
+            </div>
+            <div class="space-y-1">
+              ${[0, 1, 2].map(sIdx => {
+                const val = (appState.sites[sIdx].scores[cIdx] / 5) * maxW;
+                const widthPct = (val / maxW) * 100;
+                const colors = ["bg-emerald-600", "bg-blue-600", "bg-amber-500"];
+                return `
+                  <div class="flex items-center gap-2">
+                    <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full ${colors[sIdx]} rounded-full" style="width: ${widthPct}%"></div>
+                    </div>
+                    <span class="font-num text-[10px] font-bold text-slate-600 w-7 text-right">${val.toFixed(1)}</span>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // 5. Post-Selection Synthesis Card
+      renderPostSelectionSynthesis(winnerIdx, passedSorted);
+    }
+
+    function updateSiteScore(siteIdx, critIdx, val) {
+      appState.sites[siteIdx].scores[critIdx] = parseInt(val, 10) || 1;
+      renderStep4UI();
+      saveToLocalStorage();
+    }
+
+    function renderPostSelectionSynthesis(winnerIdx, passedSorted) {
+      const th = appState.lang === "th";
+      const box = document.getElementById("postSelectionSynthesisCard");
+
+      if (winnerIdx === -1) {
+        box.innerHTML = `
+          <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs space-y-1">
+            <div class="font-heading font-bold">✕ ${th ? "ยังไม่มีแปลงที่ดินผ่านเกณฑ์บังคับทางกฎหมาย" : "No Candidate Site Passed Statutory Gate"}</div>
+            <p>${th ? "กรุณาย้อนกลับไปขั้นตอนที่ 03 เพื่อปรับขนาดแปลงที่ดิน เลือกแปลงที่ติดเขตทางกว้างขึ้น หรือตรวจสอบสีผังเมืองรวมให้สอดคล้องกับประเภทอาคาร" : "Please return to Step 03 to revise parcel area, road width, or comprehensive zoning compatibility."}</p>
+          </div>
+        `;
+        return;
+      }
+
+      const winner = appState.sites[winnerIdx];
+      const req = getStatutoryRequirements();
+      const cat = ABC_DATABASE[appState.categoryIndex];
+
+      const maxFootprint = Math.round(winner.area * (req.bcr / 100));
+      const minOpenSpace = Math.max(0, winner.area - maxFootprint);
+
+      let minScore = 6;
+      let weakIdx = 0;
+      winner.scores.forEach((sc, i) => {
+        if (sc < minScore) {
+          minScore = sc;
+          weakIdx = i;
+        }
+      });
+
+      const mitigationMapTh = [
+        "ออกแบบระยะร่นและจัดวางมวลอาคารให้สอดคล้องกับข้อบัญญัติท้องถิ่นอย่างเคร่งครัด",
+        "จัดพื้นที่จุดรับ-ส่งผู้โดยสารและพื้นที่พักคอยยานพาหนะภายในแปลงเพื่อลดผลกระทบต่อถนนสาธารณะ",
+        "ออกแบบพื้นที่เปิดโล่งสาธารณะด้านหน้าโครงการเพื่อเชื่อมโยงกิจกรรมกับวิถีชีวิตชุมชนเดิม",
+        "วางผังกันชนเสียงรบกวน ยกระดับพื้นชั้นล่างเหนือสถิติน้ำท่วม และกำหนดทิศทางอาคารรับลมธรรมชาติ",
+        "ออกแบบผังพื้นให้มีประสิทธิภาพสูงสุดตามอัตราส่วนพื้นที่อาคารต่อพื้นที่ดิน และใช้ระบบโครงสร้างที่ควบคุมงบประมาณได้"
+      ];
+      const mitigationMapEn = [
+        "Enforce strict statutory setbacks and massing envelope compliance.",
+        "Provide internal drop-off bays and vehicle queuing space to prevent arterial congestion.",
+        "Design a civic forecourt integrating local community identity and pedestrian continuity.",
+        "Incorporate acoustic landscape buffers, elevated flood-resilient ground floors, and passive solar orientation.",
+        "Optimize floor plate efficiency to maximize FAR yield and control structural construction costs."
+      ];
+
+      let sensitivityNote = th
+        ? "เป็นแปลงเดียวที่ผ่านเกณฑ์ข้อกำหนดทางกฎหมายทั้งหมด"
+        : "Only candidate plot passing all statutory requirements.";
+      if (passedSorted.length > 1) {
+        const margin = (passedSorted[0].eval.totalWeighted - passedSorted[1].eval.totalWeighted).toFixed(1);
+        sensitivityNote = th
+          ? `คะแนนนำอันดับ 2 อยู่ ${margin} คะแนน (${margin < 5 ? "ควรตรวจสอบหลักฐานเชิงประจักษ์ซ้ำเนื่องจากคะแนนสูสี" : "ผลลัพธ์มีเสถียรภาพสูง"})`
+          : `Leads runner-up by ${margin} pts (${margin < 5 ? "Close margin—verify empirical evidence carefully" : "High decision stability"}).`;
+      }
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
+          <div>
+            <span class="text-[10px] font-bold text-emerald-700">${th ? "การสังเคราะห์หลังการตัดสินใจ" : "POST-SELECTION SYNTHESIS"}</span>
+            <h3 class="font-heading text-sm font-bold text-slate-900">
+              ${th ? "ชุดสังเคราะห์โจทย์ออกแบบจากที่ตั้งที่เลือก" : "Post-Selection Architectural Design Brief"}
+            </h3>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">
+            ${th ? (winnerIdx === 0 ? "แปลง ก" : winnerIdx === 1 ? "แปลง ข" : "แปลง ค") : `Site ${winner.id}`}
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="p-2 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[10px] text-slate-500">${th ? "พื้นที่ปกคลุมดินสูงสุด" : "Max Building Footprint"}</div>
+            <div class="font-num font-bold text-sm text-slate-900 mt-0.5">${maxFootprint.toLocaleString()} ${th ? "ตร.ม." : "sq.m."}</div>
+          </div>
+          <div class="p-2 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[10px] text-slate-500">${th ? "พื้นที่ว่างขั้นต่ำตามกฎหมาย" : "Min Legal Open Space"}</div>
+            <div class="font-num font-bold text-sm text-emerald-700 mt-0.5">${minOpenSpace.toLocaleString()} ${th ? "ตร.ม." : "sq.m."}</div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 text-xs">
+          <div class="p-2 rounded-xl bg-amber-50/80 border border-amber-200 text-amber-950">
+            <div class="font-bold text-[11px]">⚡ ${th ? "โจทย์บังคับเพื่อชดเชยจุดอ่อนของแปลง:" : "Design Imperative (Weakness Mitigation):"}</div>
+            <p class="text-[11px] mt-0.5 leading-snug">${th ? mitigationMapTh[weakIdx] : mitigationMapEn[weakIdx]}</p>
+          </div>
+
+          <div class="p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-[11px] space-y-1">
+            <div><strong>${th ? "เสถียรภาพการตัดสินใจ:" : "Decision Sensitivity:"}</strong> ${sensitivityNote}</div>
+            <div><strong>${th ? "พิกัดที่ตั้งยืนยันแล้ว:" : "Verified Coordinates:"}</strong> <span class="font-num">${winner.lat.toFixed(6)}, ${winner.lng.toFixed(6)}</span></div>
+            <div><strong>${th ? "บทพิสูจน์ความเป็นไปได้:" : "Feasibility Statement:"}</strong> ${winner.feasibilityEcon} • ${winner.feasibilityCult}</div>
+            <div class="pt-1 border-t border-slate-200 text-[10px] text-slate-500"><strong>${th ? "อ้างอิงวิชาการ:" : "Academic Ref:"}</strong> ${cat.citation}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== DEMO CASE, JSON SAVE/LOAD & CSV EXPORT ====================
+    function loadDemoCase(notify = true) {
+      appState.categoryIndex = 1;
+      appState.projectIndex = 0;
+      appState.projectName = appState.lang === "th"
+        ? "พื้นที่สร้างสรรค์เยาวชน จ.นนทบุรี (กรณีศึกษาตัวอย่าง)"
+        : "Nonthaburi Youth Creative & Learning Hub (Sample Case)";
+      appState.gfa = 4200;
+      appState.height = 15;
+      appState.floors = 3;
+      appState.occupancy = 320;
+      appState.far = 2.5;
+      appState.bcr = 50;
+      appState.weights = [20, 25, 25, 20, 10];
+
+      populateCategoryDropdown();
+      populateProjectDropdown();
+      syncStep1InputsFromState();
+      updateCalculations();
+      renderWeightsUI();
+      renderScreeningUI();
+      renderStep4UI();
+      saveToLocalStorage();
+
+      if (notify) {
+        showToast(appState.lang === "th" ? "โหลดข้อมูลกรณีศึกษาตัวอย่างครบ 3 แปลงเรียบร้อยแล้ว" : "Sample 3-plot case study loaded.");
+      }
+    }
+
+    function exportProjectJSON() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appState, null, 2));
+      const a = document.createElement("a");
+      a.setAttribute("href", dataStr);
+      a.setAttribute("download", `SMC_SiteSelection_${new Date().toISOString().slice(0, 10)}.json`);
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast(appState.lang === "th" ? "บันทึกแฟ้มข้อมูลโครงการเรียบร้อยแล้ว" : "Saved project JSON file.");
+    }
+
+    function importProjectJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && imported.sites && imported.sites.length === 3) {
+            appState = { ...appState, ...imported };
+            populateCategoryDropdown();
+            populateProjectDropdown();
+            syncStep1InputsFromState();
+            updateCalculations();
+            renderWeightsUI();
+            renderScreeningUI();
+            renderStep4UI();
+            goToStep(appState.currentStep || 1);
+            showToast(appState.lang === "th" ? "เปิดแฟ้มข้อมูลโครงการสำเร็จ" : "Project file loaded successfully.");
+          }
+        } catch (err) {
+          showToast(appState.lang === "th" ? "แฟ้มข้อมูลไม่ถูกต้อง" : "Invalid project file.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportCSV() {
+      const rows = [
+        ["SiteMatch Craft : SMC — Site Selection Evaluation Report"],
+        ["Project", appState.projectName],
+        ["GFA (sq.m.)", appState.gfa, "Height (m)", appState.height, "FAR", appState.far, "BCR (%)", appState.bcr],
+        [],
+        ["Criterion", "Weight (%)", "Site A Raw", "Site A Weighted", "Site B Raw", "Site B Weighted", "Site C Raw", "Site C Weighted"]
+      ];
+
+      CRITERIA_META.forEach((c, i) => {
+        const w = appState.weights[i];
+        const sA = appState.sites[0].scores[i];
+        const sB = appState.sites[1].scores[i];
+        const sC = appState.sites[2].scores[i];
+        rows.push([
+          c.titleTh,
+          w,
+          sA, ((sA / 5) * w).toFixed(2),
+          sB, ((sB / 5) * w).toFixed(2),
+          sC, ((sC / 5) * w).toFixed(2)
+        ]);
+      });
+
+      const evals = appState.sites.map(s => calculateSiteScore(s));
+      rows.push([
+        "Total Weighted Score",
+        100,
+        "", evals[0].totalWeighted.toFixed(2),
+        "", evals[1].totalWeighted.toFixed(2),
+        "", evals[2].totalWeighted.toFixed(2)
+      ]);
+      rows.push([
+        "Statutory Screening Status",
+        "",
+        "", evals[0].passed ? "PASSED" : "DISQUALIFIED",
+        "", evals[1].passed ? "PASSED" : "DISQUALIFIED",
+        "", evals[2].passed ? "PASSED" : "DISQUALIFIED"
+      ]);
+
+      const csvContent = "\uFEFF" + rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `SMC_Evaluation_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast(appState.lang === "th" ? "ส่งออกตารางข้อมูลเรียบร้อยแล้ว" : "Exported CSV report.");
+    }
+  </script>
+</body>
+</html>
